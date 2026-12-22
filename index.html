@@ -215,7 +215,6 @@ section[data-v]{display:none}section[data-v].on{display:block}
   <div id="favs" class="chips"></div>
   <div class="paper"><h3>Einkaufszettel</h3><div id="zettel"></div></div>
   <p class="hint">Abhaken geht im Einkaufsmodus: Einkaufswagen auf der Startseite.</p>
-  <p style="margin-top:14px"><button class="btn ghost" id="einClear" type="button">Abgehakte entfernen</button></p>
 </section>
 
 <section data-v="einkaufen" class="shop">
@@ -526,7 +525,6 @@ $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault
   const sp=splitItems(q);if(sp.items.length>1){$('sugg').hidden=true;handleText(q)}else{const f=$('sugg').querySelector('[data-s]');addSheet(f&&key(f.dataset.s).startsWith(key(q))?f.dataset.s:q)}});
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){$('sugg').hidden=true;addSheet(b.dataset.s)}});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('sugg').hidden=true});
-$('einClear').addEventListener('click',()=>clearDone());
 async function clearDone(){const d=S.ein.filter(i=>i.done);if(!d.length){toast('Nichts abgehakt.');return}
   for(const i of d){if(!await save(()=>col('einkauf').doc(i.id).delete()))return}toast(d.length+' Artikel vom Zettel genommen');}
 

@@ -298,7 +298,7 @@ body[data-s=home]:not(.auth) #dock{display:block}
   </div>
   <div id="gYear" hidden>
     <div class="card"><div class="row"><div><div class="muted">Im Jahr</div><div class="big" id="gYSum">0 €</div></div><div><div class="muted">Ø pro Monat</div><div class="big" id="gYAvg" style="color:var(--ink)">0 €</div></div></div></div>
-    <div class="card"><h2>Pro Monat</h2><div class="bars" id="gYBars"></div><p class="hint">Grün: im Richtwert · Orange: knapp · Rot: drüber</p></div>
+    <div class="card"><h2>Pro Monat</h2><div class="bars" id="gYBars"></div><p class="hint">Grün: im Rahmen · Orange: ab 20 € unter dem Richtwert · Rot: über dem Richtwert</p></div>
   </div>
   <div class="card"><h2>Richtwert</h2><div class="row" style="align-items:center"><input id="cRw" inputmode="decimal" aria-label="Richtwert pro Monat in Euro"><span class="muted">€ pro Monat</span></div></div>
 </section>
@@ -400,7 +400,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 20</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 21</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -661,7 +661,8 @@ function shopBadge(name,size){const n=String(name||'?').trim();const k=n.toLower
   let c=SHOPC[k];if(!c){let s=0;for(const ch of k)s=(s*31+ch.charCodeAt(0))>>>0;c=SPAL[s%SPAL.length]}
   const ini=/[&+]/.test(n)?n.replace(/\s+/g,'').slice(0,3).toUpperCase():(n.split(/\s+/).length>1?n.split(/\s+/).map(w=>w[0]).join('').slice(0,2):n.charAt(0)).toUpperCase();
   return `<span class="shop${size?' '+size:''}" style="background:linear-gradient(145deg,${c[0]},${c[1]})" aria-hidden="true">${esc(ini)}</span>`}
-const rwColor=p=>p>1?'var(--over)':p>=.75?'var(--warn)':'var(--ok)';
+// Rot erst über dem Richtwert, Orange ab 20 € darunter (bei 300 €: ab 280 €), sonst Grün
+const rwColor=(sum,rw)=>sum>rw+0.004?'var(--over)':sum>=rw-20?'var(--warn)':'var(--ok)';
 const monthSum=m=>S.aus.filter(a=>String(a.datum||'').startsWith(m)).reduce((s,a)=>s+num(a.betrag),0);
 function topLaeden(){const c={};for(const a of S.aus){const l=(a.laden||'').trim();if(l)c[l]=(c[l]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function rGeld(){
@@ -679,7 +680,7 @@ function rGeld(){
     const es=S.aus.filter(a=>String(a.datum||'').startsWith(m)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||(b.t||0)-(a.t||0));
     const sum=es.reduce((s,a)=>s+num(a.betrag),0),p=sum/rw;
     animNum($('gSum'),sum,eur);
-    const bar=$('gRwBar');bar.style.width=Math.min(100,p*100).toFixed(1)+'%';bar.style.background=rwColor(p);
+    const bar=$('gRwBar');bar.style.width=Math.min(100,p*100).toFixed(1)+'%';bar.style.background=rwColor(sum,rw);
     const mk=$('gRwMark');if(m===today().slice(0,7)){const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();mk.hidden=false;mk.style.left=`calc(${(d.getDate()/dim*100).toFixed(1)}% - 1px)`}else mk.hidden=true;
     $('gRwTxt').textContent=sum<=rw?`${eur0(sum)} von ${eur0(rw)} · noch ${eur0(rw-sum)} bis zum Richtwert`:`${eur0(sum-rw)} über Richtwert (${eur0(rw)})`;
     const byL={};for(const a of es){const l=a.laden||'Ohne Laden';byL[l]=(byL[l]||0)+num(a.betrag)}
@@ -692,7 +693,7 @@ function rGeld(){
     const tot=ms.reduce((s,x)=>s+x[1],0);const used=ms.filter(x=>x[1]>0).length;
     animNum($('gYSum'),tot,eur0);$('gYAvg').textContent=eur0(used?tot/used:0);
     const mx=Math.max(rw,...ms.map(x=>x[1]));
-    $('gYBars').innerHTML=ms.map(([m,v])=>`<div class="yb"><span>${esc(mShort(m))}</span><span>${v?`<i style="width:${Math.max(2,v/mx*100).toFixed(1)}%;background:${rwColor(v/rw)}"></i>`:''}</span><span class="amt">${v?esc(eur0(v)):'–'}</span></div>`).join('');}
+    $('gYBars').innerHTML=ms.map(([m,v])=>`<div class="yb"><span>${esc(mShort(m))}</span><span>${v?`<i style="width:${Math.max(2,v/mx*100).toFixed(1)}%;background:${rwColor(v,rw)}"></i>`:''}</span><span class="amt">${v?esc(eur0(v)):'–'}</span></div>`).join('');}
 }
 $('gShops').addEventListener('click',e=>{if(e.target.closest('#gOtherBtn')){const o=$('gOther');o.hidden=!o.hidden;if(!o.hidden)$('gOtherIn').focus();return}
   const b=e.target.closest('[data-shop]');if(!b)return;S.gShop=S.gShop===b.dataset.shop?null:b.dataset.shop;$('gOther').hidden=true;rGeld()});
@@ -830,7 +831,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 20</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 21</p>`);
   rMembers();
   $('mAdd').onclick=async()=>{const m=$('mNew').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m)){toast('Bitte eine gültige E-Mail eingeben.');return}
     if(await save(async()=>{chk(await sb.from('hh_members').insert({email:m}));await load('members')})){$('mNew').value='';toast(m+' ist eingeladen')}};

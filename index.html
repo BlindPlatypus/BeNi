@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BeNi</title>
-<meta name="theme-color" content="#2e8b4e">
+<meta name="theme-color" content="#0f3a44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BeNi">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -41,16 +41,23 @@ input,select{font-size:16px;background:var(--card);border:1px solid var(--line);
 
 /* ---- Glas-Look & Würfel ---- */
 #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-#bgfx svg{position:absolute;animation:float var(--d,16s) ease-in-out infinite;animation-delay:var(--dl,0s);filter:drop-shadow(0 18px 24px rgba(0,0,0,.12))}
-#bgfx svg.b1{filter:blur(3px)}#bgfx svg.b2{filter:blur(8px);opacity:.8}
-@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-18px) rotate(calc(var(--r,0deg) + 8deg))}}
+.fan{position:absolute;width:0;height:0;filter:blur(var(--bl,5px))}
+.fan.tl{left:-30px;top:-70px}.fan.br{right:-20px;bottom:-90px}
+.pt{position:absolute;width:var(--w);height:var(--h);left:calc(var(--w) / -2);border-radius:50%/42%;will-change:transform;animation:sway var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+.tl .pt{top:0;transform-origin:50% 0;background:linear-gradient(to bottom,var(--c1) 0%,var(--c2) 55%,var(--c3) 92%,rgba(255,255,255,.85) 100%)}
+.br .pt{bottom:0;transform-origin:50% 100%;background:linear-gradient(to top,var(--c1) 0%,var(--c2) 55%,var(--c3) 92%,rgba(255,255,255,.85) 100%)}
+.pt{box-shadow:-14px 0 34px rgba(0,0,0,.38),inset 6px 0 18px rgba(255,255,255,.35)}
+@keyframes sway{0%,100%{transform:rotate(var(--a))}50%{transform:rotate(calc(var(--a) + var(--s,5deg)))}}
+@keyframes fanIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.fan{animation:fanIn 1s cubic-bezier(.2,.8,.2,1) both}
+body{background:radial-gradient(130% 85% at 35% 35%,#22626a 0%,#124650 38%,#0b2533 72%,#170f26 100%) fixed !important}
 header,main{position:relative;z-index:1}
-body{background-image:linear-gradient(165deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%);background-attachment:fixed}
 .card,.dy,.seg,.nav button,.chip,input,select,.paper,#sugg,.btn.ghost,#gear{background-color:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--glass-b);box-shadow:var(--glass-s)}
 .card{border-radius:24px}
 .dy{border-radius:18px}
 input,select{border-radius:14px}
-.paper{background-color:var(--paper)}
+.paper{background:rgba(240,238,232,.95)!important;color:#1d2320;--ink:#1d2320;--soft:#626b66;--line:#d6dbe0;border-color:rgba(255,255,255,.6)}
+.paper .zl li{border-bottom-color:#d3d9e0}.paper h3,.paper .bx{color:#2b8048}
 #sheet{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border-top:1px solid var(--glass-b)}
 .btn{border-radius:999px;background:var(--grad);color:#fff;box-shadow:0 10px 22px -10px var(--acc),inset 0 1px 0 rgba(255,255,255,.35);letter-spacing:.01em}
 .btn.ghost{color:var(--ink)}
@@ -58,8 +65,6 @@ input,select{border-radius:14px}
 .seg button.on,.chip.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px -8px var(--acc)}
 #mic{background:var(--grad);color:#fff;border-radius:16px;box-shadow:0 10px 22px -10px var(--acc)}
 .tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16),0 18px 34px -16px rgba(0,0,0,.45)}
-.tile .cube{position:absolute;right:-8px;bottom:-8px;width:58px;height:58px;opacity:.9;animation:float 9s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));pointer-events:none}
-.tile:nth-child(2) .cube{animation-delay:-2s}.tile:nth-child(3) .cube{animation-delay:-4s}.tile:nth-child(4) .cube{animation-delay:-6s}
 body:not([data-s=home]) header{box-shadow:0 14px 34px -18px var(--acc)}
 body.auth header,body.auth main{display:none}
 #login{background:transparent}
@@ -133,11 +138,11 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <section data-v="home">
   <p class="today-l" id="hDate"></p>
   <div class="tiles">
-    <div class="tile" style="background:var(--g-einkauf)"><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="einkauf" viewBox="0 0 100 100"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
+    <div class="tile" style="background:var(--g-einkauf)"><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
       <div class="acts"><button type="button" id="tAdd" aria-label="Artikel hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="tShop" aria-label="Einkaufen gehen"><svg data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button></div></div>
-    <div class="tile" style="background:var(--g-essen)"><a class="cover" href="#essen" aria-label="Essensplan öffnen"></a><svg class="deco" data-i="essen" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="essen" viewBox="0 0 100 100"></svg><span class="nm">Essen</span><span class="val txt" id="hEssen">–</span><span class="sb" id="hEssenS">Heute</span></div>
-    <div class="tile" style="background:var(--g-geld)"><a class="cover" href="#geld" aria-label="Haushaltsbuch öffnen"></a><svg class="deco" data-i="geld" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="geld" viewBox="0 0 100 100"></svg><span class="nm">Haushaltsbuch</span><span class="val txt" id="hGeld">–</span><span class="sb" id="hGeldS"></span><div class="mini"><i id="hGeldBar" style="width:0"></i></div></div>
-    <div class="tile" style="background:var(--g-sprit)"><a class="cover" href="#sprit" aria-label="Spritkosten öffnen"></a><svg class="deco" data-i="sprit" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="sprit" viewBox="0 0 100 100"></svg><span class="nm">Spritkosten</span><span class="val txt" id="hSprit">–</span><span class="sb" id="hSpritS"></span></div>
+    <div class="tile" style="background:var(--g-essen)"><a class="cover" href="#essen" aria-label="Essensplan öffnen"></a><svg class="deco" data-i="essen" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Essen</span><span class="val txt" id="hEssen">–</span><span class="sb" id="hEssenS">Heute</span></div>
+    <div class="tile" style="background:var(--g-geld)"><a class="cover" href="#geld" aria-label="Haushaltsbuch öffnen"></a><svg class="deco" data-i="geld" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Haushaltsbuch</span><span class="val txt" id="hGeld">–</span><span class="sb" id="hGeldS"></span><div class="mini"><i id="hGeldBar" style="width:0"></i></div></div>
+    <div class="tile" style="background:var(--g-sprit)"><a class="cover" href="#sprit" aria-label="Spritkosten öffnen"></a><svg class="deco" data-i="sprit" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Spritkosten</span><span class="val txt" id="hSprit">–</span><span class="sb" id="hSpritS"></span></div>
   </div>
 </section>
 
@@ -394,16 +399,17 @@ ov.addEventListener('click',e=>{if(e.target===ov)closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeSheet()});
 
 
-/* Würfel */
-const PAL={einkauf:['#b8f0a8','#5fbf6e','#2e8b4e'],essen:['#ffd27a','#f4a62a','#d0560a'],geld:['#bcd8ff','#6fa8f0','#2a5fc4'],sprit:['#ffb3a3','#ec6a52','#a8231b']};
-const cube=([a,b,c])=>`<polygon points="50,6 92,28 50,50 8,28" fill="${a}"/><polygon points="8,28 50,50 50,96 8,74" fill="${b}"/><polygon points="92,28 50,50 50,96 92,74" fill="${c}"/><polygon points="50,6 92,28 50,50 8,28" fill="url(#gl)" opacity=".5"/>`;
-const GL='<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
-document.querySelectorAll('svg.cube').forEach(s=>s.innerHTML=GL+cube(PAL[s.dataset.c]));
-const SPOTS=[[-9,24,110,'b1',-12,17],[84,14,76,'',14,14],[87,50,60,'b2',22,19],[-7,70,92,'',8,15],[72,84,120,'b1',-18,21],[36,95,80,'b2',30,18],[46,55,40,'b2',0,13]];
-function setCubes(sec){const keys=Object.keys(PAL);
-  $('bgfx').innerHTML=SPOTS.map(([x,y,s,b,r,d],i)=>{const k=sec==='home'?keys[i%4]:(i%3===2?keys[(keys.indexOf(sec)+1+i)%4]:sec);
-    return `<svg class="${b}" viewBox="0 0 100 100" style="left:${x}vw;top:${y}vh;width:${s}px;height:${s}px;--r:${r}deg;--d:${d}s;--dl:${-i*2}s">${GL}${cube(PAL[k])}</svg>`}).join('')}
-
+/* Blütenfächer im Hintergrund */
+const PET={einkauf:[['#1f6b3a','#4fb064','#b8f0a8'],['#2e8b4e','#7fcf6e','#d6f7c9'],['#17552e','#3f9e58','#a3e39a']],
+  essen:[['#a8420a','#f08a1c','#ffd27a'],['#d9620b','#f4a62a','#ffe2a3'],['#b8500a','#f7b240','#fff0c4']],
+  geld:[['#1f4ea6','#4f8fe8','#bcd8ff'],['#2a62c9','#6fa8f0','#d8e8ff'],['#1a3f8a','#3f7fd8','#a9cdfa']],
+  sprit:[['#8e1c16','#d94a3a','#ffb3a3'],['#b3261e','#ec6a52','#ffd0c6'],['#9e1f33','#e04a6a','#ffb8c8']]};
+const ORDER=['sprit','essen','geld','einkauf'];
+function petals(cls,n,a0,a1,w,h,sec,off){let s='';for(let i=0;i<n;i++){const k=sec==='home'?ORDER[(i+off)%4]:sec;const p=PET[k][(i+off)%3];const a=a0+(a1-a0)*i/(n-1);
+  s+=`<i class="pt" style="--w:${w}px;--h:${h}px;--a:${a.toFixed(1)}deg;--s:${(i%2?-1:1)*(3+i%3)}deg;--d:${8+i%4*1.7}s;--dl:${-i*1.3}s;--c1:${p[0]};--c2:${p[1]};--c3:${p[2]}"></i>`}return `<div class="fan ${cls}">${s}</div>`}
+let curFan='';
+function setCubes(sec){if(sec===curFan)return;curFan=sec;const W=Math.min(innerWidth,720),H=innerHeight;
+  $('bgfx').innerHTML=petals('tl',5,-88,-8,Math.round(W*.3),Math.round(H*.42),sec,0)+petals('br',7,-84,-4,Math.round(W*.3),Math.round(H*.5),sec,2);}
 /* Routing */
 function route(){const v=(location.hash||'#home').slice(1);const t=TITLES[v]?v:'home';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===t));

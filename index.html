@@ -46,6 +46,29 @@ input,select{font-size:16px;background:var(--card);border:1px solid var(--line);
 .bar .lb{display:flex;align-items:center;gap:8px;min-width:0}.bar .lb b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.wb{display:inline-flex;align-items:center;gap:8px;padding-left:5px}
 #gBars .bar{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto}
+/* Haushaltsbuch kompakt */
+section[data-v=geld] .card{padding:12px 14px;margin-bottom:10px}
+section[data-v=geld] .card h2{font-size:15px;margin-bottom:6px}
+section[data-v=geld] .big{font-size:30px}
+section[data-v=geld] .rw{height:12px;margin:8px 0 6px}
+section[data-v=geld] .list li{padding:6px 0;gap:10px}
+section[data-v=geld] .list .shop{width:34px;height:34px;font-size:14px}
+section[data-v=geld] .bars{gap:7px}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9em);gap:8px}
+.shops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.sh{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border-radius:14px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:11px;font-weight:700;color:var(--ink);min-height:44px;transition:background-color .2s,border-color .2s,transform .15s}
+.sh:active{transform:scale(.94)}
+.sh .shop{width:40px;height:40px;font-size:16px}
+.sh.on{background:var(--glass);border-color:var(--acc)}
+.sh.on .shop{box-shadow:0 0 0 3px var(--acc),0 6px 14px -8px rgba(0,0,0,.5)}
+.sh .plus{width:40px;height:40px;border-radius:50%;border:2px dashed var(--soft);display:grid;place-items:center;font-size:22px;color:var(--soft)}
+.other{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.other[hidden]{display:none}
+.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+#fGeld>.btn{min-height:42px}
+.gbar{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.seg.sm{flex:none}.seg.sm button{min-height:34px;padding:0 12px;font-size:13px}
+.nav.sm{flex:1;margin:0}.nav.sm button{width:36px;height:36px;font-size:17px}.nav.sm b{font-size:15px}
+img.shop{object-fit:contain;background:#fff!important;padding:3px}
 /* ---- Glas-Look & Würfel ---- */
 #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .fan{position:absolute;width:0;height:0;filter:blur(var(--bl,5px))}
@@ -227,18 +250,16 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .yb s{text-decoration:none}
 </style>
 <section data-v="geld">
-  <div class="card">
-    <h2>Einkauf eintragen</h2>
+  <div class="card gform">
     <form class="stack" id="fGeld">
-      <div class="row"><input id="gBetrag" inputmode="decimal" placeholder="Betrag in €" autocomplete="off" required><input id="gDatum" type="date" required></div>
-      <input id="gLaden" list="laeden" placeholder="Laden, z. B. Rewe" autocomplete="off" required>
-      <div class="chips" id="gFav"></div>
+      <div class="grow"><input id="gBetrag" inputmode="decimal" placeholder="Betrag in €" autocomplete="off" required><select id="gMon" aria-label="Monat des Einkaufs"></select></div>
+      <div class="shops" id="gShops" role="group" aria-label="Laden"></div>
+      <div class="other" id="gOther" hidden><input id="gOtherIn" list="laeden" placeholder="Laden suchen oder neu eingeben" autocomplete="off"><button type="button" class="btn sm" id="gOtherOk">Hinzufügen</button></div>
       <button class="btn">Eintragen</button>
     </form>
     <datalist id="laeden"></datalist>
   </div>
-  <div class="seg" id="gMode" style="margin-bottom:12px"><button type="button" data-m="m" class="on">Monat</button><button type="button" data-m="y">Jahr</button></div>
-  <div class="nav"><button id="gPrev" aria-label="Zurück">‹</button><b id="gLbl"></b><button id="gNext" aria-label="Weiter">›</button></div>
+  <div class="gbar"><div class="seg sm" id="gMode"><button type="button" data-m="m" class="on">Monat</button><button type="button" data-m="y">Jahr</button></div><div class="nav sm"><button id="gPrev" aria-label="Zurück">‹</button><b id="gLbl"></b><button id="gNext" aria-label="Weiter">›</button></div></div>
   <div id="gMonth">
     <div class="card"><div class="muted">Ausgegeben</div><div class="big" id="gSum">0 €</div><div class="rw"><i id="gRwBar"></i><u id="gRwMark" hidden></u></div><div class="muted" id="gRwTxt"></div></div>
     <div class="card"><h2>Nach Laden</h2><div class="bars" id="gBars"></div></div>
@@ -582,7 +603,9 @@ $('wPrev').onclick=()=>{S.week--;buildWeek()};$('wNext').onclick=()=>{S.week++;b
 /* ===== Haushaltsbuch ===== */
 const SHOPC={kombi:['#0f8a8a','#4fd1c5'],rewe:['#7b3fc4','#b48cf2'],'k&k':['#c47a0f','#f5c04a'],kk:['#c47a0f','#f5c04a'],aldi:['#3b4cc0','#8a9bf5'],lidl:['#c2337a','#f17ab5'],edeka:['#2f7d5b','#7fd1a8']};
 const SPAL=[['#5b6cd6','#a3b0f7'],['#d0567a','#f4a1b9'],['#2f8f9d','#7fd6e0'],['#9a6b2f','#e0b37a'],['#6b4fb3','#b9a3ef'],['#3f8f4f','#94d6a0']];
+const SHOPIMG={};
 function shopBadge(name,size){const n=String(name||'?').trim();const k=n.toLowerCase().replace(/\s+/g,'');
+  if(SHOPIMG[k])return `<img class="shop${size?' '+size:''}" src="${SHOPIMG[k]}" alt="">`;
   let c=SHOPC[k];if(!c){let s=0;for(const ch of k)s=(s*31+ch.charCodeAt(0))>>>0;c=SPAL[s%SPAL.length]}
   const ini=/&/.test(n)?n.replace(/\s+/g,'').slice(0,3).toUpperCase():(n.split(/\s+/).length>1?n.split(/\s+/).map(w=>w[0]).join('').slice(0,2):n.charAt(0)).toUpperCase();
   return `<span class="shop${size?' '+size:''}" style="background:linear-gradient(145deg,${c[0]},${c[1]})" aria-hidden="true">${esc(ini)}</span>`}
@@ -592,7 +615,11 @@ function topLaeden(){const c={};for(const a of S.aus){const l=(a.laden||'').trim
 function rGeld(){
   const rw=num(S.cfg.richtwert)||300;const tl=topLaeden();
   $('laeden').innerHTML=tl.map(l=>`<option value="${esc(l)}">`).join('');
-  $('gFav').innerHTML=tl.slice(0,6).map(l=>`<button type="button" class="chip wb" data-l="${esc(l)}">${shopBadge(l,'m')}${esc(l)}</button>`).join('');
+  const LS=Array.isArray(S.cfg.laeden)&&S.cfg.laeden.length?S.cfg.laeden:['Kombi','Rewe','K&K','Aldi','Lidl','Edeka'];
+  $('gShops').innerHTML=LS.map(l=>`<button type="button" class="sh${S.gShop===l?' on':''}" data-shop="${esc(l)}" aria-pressed="${S.gShop===l}">${shopBadge(l)}<span>${esc(l)}</span></button>`).join('')+
+    (S.gShop&&!LS.includes(S.gShop)?`<button type="button" class="sh on" data-shop="${esc(S.gShop)}" aria-pressed="true">${shopBadge(S.gShop)}<span>${esc(S.gShop)}</span></button>`:'')+
+    `<button type="button" class="sh" id="gOtherBtn"><span class="plus">+</span><span>Sonstige</span></button>`;
+  const ms=$('gMon');if(!ms.options.length){const c=today().slice(0,7);let o='';for(let i=2;i>=-12;i--){const m=shiftMonth(c,i);o+=`<option value="${m}"${i===0?' selected':''}>${esc(mShort(m))} ${m.slice(0,4)}</option>`}ms.innerHTML=o}
   const ci=$('cRw');if(ci!==document.activeElement)ci.value=String(rw).replace('.',',');
   const ym=S.gMode==='y';$('gMonth').hidden=ym;$('gYear').hidden=!ym;
   document.querySelectorAll('#gMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.gMode));
@@ -615,13 +642,21 @@ function rGeld(){
     const mx=Math.max(rw,...ms.map(x=>x[1]));
     $('gYBars').innerHTML=ms.map(([m,v])=>`<div class="yb"><span>${esc(mShort(m))}</span><span>${v?`<i style="width:${Math.max(2,v/mx*100).toFixed(1)}%;background:${rwColor(v/rw)}"></i>`:''}</span><span class="amt">${v?esc(eur0(v)):'–'}</span></div>`).join('');}
 }
-$('gFav').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)$('gLaden').value=b.dataset.l});
+$('gShops').addEventListener('click',e=>{if(e.target.closest('#gOtherBtn')){const o=$('gOther');o.hidden=!o.hidden;if(!o.hidden)$('gOtherIn').focus();return}
+  const b=e.target.closest('[data-shop]');if(!b)return;S.gShop=S.gShop===b.dataset.shop?null:b.dataset.shop;$('gOther').hidden=true;rGeld()});
+const addOther=()=>{const n=cap($('gOtherIn').value.trim());if(!n){toast('Bitte einen Laden eingeben.');return}
+  const LS=Array.isArray(S.cfg.laeden)&&S.cfg.laeden.length?S.cfg.laeden:['Kombi','Rewe','K&K','Aldi','Lidl','Edeka'];
+  S.gShop=n;$('gOtherIn').value='';$('gOther').hidden=true;
+  if(!LS.some(x=>x.toLowerCase()===n.toLowerCase()))saveCfg({laeden:[...LS,n]});else rGeld();toast(n+' ausgewählt')};
+$('gOtherOk').addEventListener('click',addOther);
+$('gOtherIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addOther()}});
 $('gMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.gMode=b.dataset.m;rGeld()}});
 $('gPrev').onclick=()=>{if(S.gMode==='m')S.gMonth=shiftMonth(S.gMonth,-1);else S.gYear--;rGeld()};
 $('gNext').onclick=()=>{if(S.gMode==='m')S.gMonth=shiftMonth(S.gMonth,1);else S.gYear++;rGeld()};
 $('fGeld').addEventListener('submit',async e=>{e.preventDefault();const b=num($('gBetrag').value);if(b<=0){toast('Bitte einen Betrag eingeben.');return}
-  const d=$('gDatum').value||today(),l=cap($('gLaden').value.trim());
-  if(await save(()=>col('ausgaben').add({betrag:Math.round(b*100)/100,laden:l,datum:d,t:Date.now()}))){$('gBetrag').value='';$('gLaden').value='';S.gMode='m';S.gMonth=d.slice(0,7);rGeld();rHome();toast(eur(b)+' bei '+l+' eingetragen')}});
+  const l=S.gShop;if(!l){toast('Bitte einen Laden antippen.');return}
+  const m=$('gMon').value||today().slice(0,7),d=m===today().slice(0,7)?today():m+'-01';
+  if(await save(()=>col('ausgaben').add({betrag:Math.round(b*100)/100,laden:l,datum:d,t:Date.now()}))){$('gBetrag').value='';S.gShop=null;S.gMode='m';S.gMonth=m;rGeld();rHome();toast(eur(b)+' bei '+l+' eingetragen')}});
 $('gList').addEventListener('click',e=>{const li=e.target.closest('[data-ed]');if(!li)return;const a=S.aus.find(x=>x.id===li.dataset.ed);if(!a)return;
   openSheet(`<h3>Einkauf ändern</h3><div class="row"><input id="eB" inputmode="decimal" aria-label="Betrag" value="${esc(String(a.betrag).replace('.',','))}"><input id="eD" type="date" aria-label="Datum" value="${esc(a.datum)}"></div><input id="eL" list="laeden" aria-label="Laden" value="${esc(a.laden)}"><div class="row"><button class="btn ghost" type="button" id="eDel" style="color:var(--over)">Löschen</button><button class="btn" type="button" id="eOk">Speichern</button></div>`);
   $('eDel').onclick=async()=>{closeSheet();if(await save(()=>col('ausgaben').doc(a.id).delete()))toast('Gelöscht')};
@@ -679,7 +714,7 @@ function rHome(){
 }
 function rAll(){rEin();rEssen();rGeld();rSprit();rHome()}
 
-$('gDatum').value=today();$('sDatum').value=today();
+$('sDatum').value=today();
 buildWeek();rAll();route();
 
 /* ===== Daten (Supabase) ===== */

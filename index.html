@@ -701,7 +701,7 @@ addEventListener('online',()=>{if(db)loadAll()});
 /* Anmeldung */
 const lMsg=t=>$('lMsg').textContent=t;
 const errText=e=>{const m=String(e?.message||e||'');
-  if(/BENI_NOT_INVITED|Database error saving new user/i.test(m))return 'Diese E-Mail ist noch nicht eingeladen. Ben (oder Nicole) muss sie zuerst unter Einstellungen hinzufügen.';
+  if(/BENI_NOT_INVITED|Database error saving new user/i.test(m))return `„${$('lMail').value.trim().toLowerCase()}“ ist nicht eingeladen. Bitte die Adresse genau prüfen (Tippfehler, automatisch ausgefüllt?) – sie muss exakt der eingeladenen entsprechen.`;
   if(/Invalid login/i.test(m))return 'E-Mail oder Passwort stimmt nicht.';
   if(/already registered/i.test(m))return 'Für diese E-Mail gibt es schon ein Konto – bitte anmelden.';
   if(/Password should be/i.test(m))return 'Das Passwort braucht mindestens 6 Zeichen.';

@@ -13,7 +13,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Poppins:wght@700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
 :root{--paper:rgba(241,240,236,.9);--glass:rgba(255,255,255,.58);--glass-b:rgba(255,255,255,.8);--glass-s:0 10px 30px -16px rgba(20,40,80,.35);--ld0:#f3f5f2;--ld1:#141a17;--ld2:#5d6862;--ld3:#dfe4e0;--ld4:#ffffff;--ld5:#2b8048;--ld6:#c2560a;--ld7:#2a5fc4;--ld8:#b3261e;--ld9:#ffffff;--ld10:#ecf6ee;--ld11:#d5e8da;--ld12:#fdf1e4;--ld13:#f1dcc4;--ld14:#ebf2fd;--ld15:#d3e0f5;--ld16:#fcedeb;--ld17:#f2d6d2;--ld18:#fff;--ld19:#f1f0ec;--ld20:#f2a3a3;--ld21:#d3d9e0;--ld22:#fff1dc;--ld23:#8a4a00}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:rgba(34,39,42,.88);--glass:rgba(28,34,38,.55);--glass-b:rgba(255,255,255,.1);--glass-s:0 10px 30px -14px rgba(0,0,0,.6);--ld0:#111513;--ld1:#eef2ef;--ld2:#9aa69f;--ld3:#283029;--ld4:#1a201c;--ld5:#6fd08a;--ld6:#f5a742;--ld7:#7fb0f5;--ld8:#f07a66;--ld9:#111513;--ld10:#0e1a12;--ld11:#22352a;--ld12:#1d140b;--ld13:#3a2918;--ld14:#0d1522;--ld15:#1f2c42;--ld16:#1e0f0e;--ld17:#3d2321;--ld18:#0d110f;--ld19:#22272a;--ld20:#7a3b3b;--ld21:#343d45;--ld22:#3a2a12;--ld23:#ffc670}}
@@ -70,6 +70,20 @@ section[data-v=geld] .bars{gap:7px}
 .nav.sm{flex:1;margin:0}.nav.sm button{width:36px;height:36px;font-size:17px}.nav.sm b{font-size:15px}
 img.shop{object-fit:contain;background:#fff!important;padding:4px;border-radius:12px!important;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
 .sh.on img.shop{box-shadow:0 0 0 3px var(--acc),0 6px 14px -8px rgba(0,0,0,.5)}
+/* Logo: Fächer mit Schriftzug */
+.brand{position:relative;width:var(--bs);height:calc(var(--bs) * .9);margin:0 auto}
+.brand .bfan{position:absolute;left:0;top:0;width:var(--bs);height:var(--bs);clip-path:inset(0 0 38% 0)}
+.brand .bp{position:absolute;left:70%;top:calc(74% - 10%);width:68%;height:20%;border-radius:50%;transform-origin:0 50%;transform:rotate(var(--a));will-change:transform;
+  background:linear-gradient(90deg,var(--c1) 0%,var(--c2) 45%,var(--c2) 80%,var(--c3) 95%,#fff 100%);
+  box-shadow:4px 6px 16px rgba(0,0,0,.35),inset 0 6px 10px rgba(255,255,255,.35);animation:bsway var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes bsway{0%,100%{transform:rotate(var(--a))}50%{transform:rotate(calc(var(--a) + var(--s)))}}
+.brand .bword{position:absolute;left:0;right:0;top:61%;text-align:center;font:800 calc(var(--bs) * .27)/1 Poppins,Manrope,sans-serif;color:#fafbfc;letter-spacing:-.01em;text-shadow:0 5px 16px rgba(0,0,0,.45)}
+.brand .bp{animation-name:bsway,petalIn;animation-duration:var(--d),.8s;animation-timing-function:ease-in-out,cubic-bezier(.2,.9,.25,1.1);animation-iteration-count:infinite,1;animation-delay:var(--dl),var(--pi);animation-fill-mode:none,backwards}
+@keyframes petalIn{from{transform:rotate(200deg);opacity:0}}
+body[data-s=home] #title{display:none}
+body[data-s=home] header .in{justify-content:flex-end}
+section[data-v=home] .brand{margin-top:-30px}
+#login .brand{margin-bottom:4px}
 /* ---- Glas-Look & Würfel ---- */
 #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .fan{position:absolute;width:0;height:0;filter:blur(var(--bl,5px))}
@@ -167,7 +181,8 @@ section[data-v]{display:none}section[data-v].on{display:block}
 @media(max-width:380px){.tile{min-height:200px}.tile .val{font-size:36px}}
 </style>
 <section data-v="home">
-  <p class="today-l" id="hDate"></p>
+  <div class="brand" data-brand style="--bs:min(62vw,250px)"></div>
+  <p class="today-l" id="hDate" style="text-align:center"></p>
   <div class="tiles">
     <div class="tile" style="background:var(--g-einkauf)"><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
       <div class="acts"><button type="button" id="tAdd" aria-label="Artikel hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="tShop" aria-label="Einkaufen gehen"><svg data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button></div></div>
@@ -367,8 +382,8 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 #lMsg{min-height:22px;color:var(--over);font-weight:700;font-size:14px;text-align:center}
 </style>
 <div id="login" hidden><form class="box" id="fLogin">
-  <div class="logo"><i style="background:var(--g-einkauf)"></i><i style="background:var(--g-essen)"></i><i style="background:var(--g-geld)"></i><i style="background:var(--g-sprit)"></i></div>
-  <h1>BeNi</h1><p class="muted">Euer gemeinsamer Haushalt</p>
+  <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
+  <p class="muted">Euer gemeinsamer Haushalt</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -438,6 +453,10 @@ function petals(cls,n,a0,a1,w,h,sec,off){let s='';for(let i=0;i<n;i++){const k=s
 let curFan='';
 function setCubes(sec){if(sec===curFan)return;curFan=sec;const W=Math.min(innerWidth,720),H=innerHeight;
   $('bgfx').innerHTML=petals('tl',5,-88,-8,Math.round(W*.3),Math.round(H*.42),sec,0)+petals('br',7,-84,-4,Math.round(W*.3),Math.round(H*.5),sec,2);}
+/* Logo bauen */
+const BP=[['#3f9e58','#7fcf6e','#d6f7c9'],['#2a62c9','#4f8fe8','#cfe2ff'],['#3f7fd8','#8ab6f5','#e3efff'],['#d9620b','#f08a1c','#ffd27a'],['#e0870f','#f7b240','#ffe9b0'],['#b3261e','#d94a3a','#ffb3a3'],['#cc3d2e','#ec6a52','#ffd0c6']];
+document.querySelectorAll('[data-brand]').forEach(b=>{b.innerHTML='<div class="bfan">'+BP.map((c,i)=>`<i class="bp" style="--a:${(192+98*i/6).toFixed(1)}deg;--s:${(i%2?-1:1)*2.5}deg;--d:${6+i%3*1.3}s;--dl:${-i*.9}s;--pi:${(i*.06).toFixed(2)}s;--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}"></i>`).join('')+'</div><div class="bword">BeNi</div>';b.setAttribute('role','img');b.setAttribute('aria-label','BeNi')});
+
 /* Routing */
 function route(){const v=(location.hash||'#home').slice(1);const t=TITLES[v]?v:'home';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===t));

@@ -72,8 +72,8 @@ img.shop{object-fit:contain;background:#fff!important;padding:4px;border-radius:
 .sh.on img.shop{box-shadow:0 0 0 3px var(--acc),0 6px 14px -8px rgba(0,0,0,.5)}
 /* Logo: Fächer mit Schriftzug */
 .brand{position:relative;width:var(--bs);height:calc(var(--bs) * .95);margin:0 auto}
-.brand .bfan{position:absolute;left:0;top:0;width:var(--bs);height:var(--bs);clip-path:ellipse(60% 46.5% at 58.5% 17%)}
-.brand .bowl{position:absolute;left:calc(var(--bs) * -.015);top:calc(var(--bs) * -.295);width:calc(var(--bs) * 1.2);height:calc(var(--bs) * .93);border-radius:50%;background:radial-gradient(60% 60% at 45% 60%,rgba(0,0,0,0),rgba(0,0,0,.1) 75%,rgba(0,0,0,.22));box-shadow:0 14px 26px -6px rgba(0,0,0,.5),inset 0 0 0 calc(var(--bs) * .012) rgba(0,0,0,.3);-webkit-mask-image:linear-gradient(to bottom,transparent 28%,#000 58%);mask-image:linear-gradient(to bottom,transparent 28%,#000 58%)}
+.brand .bfan{position:absolute;left:calc(var(--bs) * -.086);top:0;width:var(--bs);height:var(--bs);clip-path:ellipse(60% 46.5% at 58.5% 17%)}
+.brand .bowl{position:absolute;left:calc(var(--bs) * -.101);top:calc(var(--bs) * -.295);width:calc(var(--bs) * 1.2);height:calc(var(--bs) * .93);border-radius:50%;background:radial-gradient(60% 60% at 45% 60%,rgba(0,0,0,0),rgba(0,0,0,.1) 75%,rgba(0,0,0,.22));box-shadow:0 14px 26px -6px rgba(0,0,0,.5),inset 0 0 0 calc(var(--bs) * .012) rgba(0,0,0,.3);-webkit-mask-image:linear-gradient(to bottom,transparent 28%,#000 58%);mask-image:linear-gradient(to bottom,transparent 28%,#000 58%)}
 .brand .bp{position:absolute;left:72%;top:54%;width:65%;height:20%;border-radius:50%;transform-origin:0 50%;transform:rotate(var(--a));will-change:transform;
   background:linear-gradient(90deg,var(--c1) 0%,var(--c2) 45%,var(--c2) 80%,var(--c3) 95%,#fff 100%);
   box-shadow:4px 6px 16px rgba(0,0,0,.35),inset 0 6px 10px rgba(255,255,255,.35);animation:bsway var(--d) ease-in-out infinite;animation-delay:var(--dl)}
@@ -83,7 +83,7 @@ img.shop{object-fit:contain;background:#fff!important;padding:4px;border-radius:
 @keyframes petalIn{from{transform:rotate(200deg);opacity:0}}
 body[data-s=home] #title{display:none}
 body[data-s=home] header .in{justify-content:flex-end}
-section[data-v=home] .brand{margin-top:-30px}
+
 #login .brand{margin-bottom:4px}
 /* ---- Glas-Look & Würfel ---- */
 #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -180,16 +180,31 @@ section[data-v]{display:none}section[data-v].on{display:block}
 .tile .pill b{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .today-l{color:var(--soft);font-size:15px;margin:0 0 12px}
 @media(max-width:380px){.tile{min-height:200px}.tile .val{font-size:36px}}
+/* Startseite: alles auf eine Bildschirmhöhe, Kacheln als farbiges Glas */
+:root{--t-einkauf:linear-gradient(145deg,rgba(40,128,70,.8),rgba(105,190,92,.7));--t-essen:linear-gradient(145deg,rgba(222,100,10,.9),rgba(246,164,40,.84));--t-geld:linear-gradient(145deg,rgba(38,92,194,.8),rgba(94,154,232,.7));--t-sprit:linear-gradient(145deg,rgba(176,36,28,.82),rgba(230,94,72,.72));--dock:36px}
+body[data-s=home]{padding-bottom:0}
+body[data-s=home] header{position:absolute;top:0;right:0;left:0;z-index:2;pointer-events:none}
+body[data-s=home] #gear{pointer-events:auto}
+section[data-v=home].on{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 0 calc(var(--dock) + 4px + env(safe-area-inset-bottom))}
+section[data-v=home] .brand{flex:none}
+section[data-v=home] .today-l{margin:2px 0 12px;color:#e3ebe9;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+section[data-v=home] .tiles{flex:1 0 auto;max-height:560px}
+section[data-v=home] .tile{min-height:190px;-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.16),0 14px 26px -8px rgba(0,0,0,.6)}
+/* Unterer Abschluss: Schalen-Bogen aus dem Logo, geht in die Systemleiste über */
+#dock{display:none;position:fixed;left:0;right:0;bottom:0;height:calc(var(--dock) + env(safe-area-inset-bottom));z-index:2;pointer-events:none;filter:drop-shadow(0 -5px 9px rgba(0,0,0,.55))}
+body[data-s=home]:not(.auth) #dock{display:block}
+#dock svg{display:block;width:100%;height:var(--dock)}
+#dock::after{content:"";display:block;height:env(safe-area-inset-bottom);background:#0b2533}
 </style>
 <section data-v="home">
-  <div class="brand" data-brand style="--bs:min(62vw,250px)"></div>
+  <div class="brand" data-brand style="--bs:min(48vw,25dvh,230px)"></div>
   <p class="today-l" id="hDate" style="text-align:center"></p>
   <div class="tiles">
-    <div class="tile" style="background:var(--g-einkauf)"><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
+    <div class="tile" style="background:var(--t-einkauf)"><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
       <div class="acts"><button type="button" id="tAdd" aria-label="Artikel hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="tShop" aria-label="Einkaufen gehen"><svg data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button></div></div>
-    <div class="tile" style="background:var(--g-essen)"><a class="cover" href="#essen" aria-label="Essensplan öffnen"></a><svg class="deco" data-i="essen" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Essen</span><span class="val txt" id="hEssen">–</span><span class="sb" id="hEssenS">Heute</span></div>
-    <div class="tile" style="background:var(--g-geld)"><a class="cover" href="#geld" aria-label="Haushaltsbuch öffnen"></a><svg class="deco" data-i="geld" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Haushaltsbuch</span><span class="val txt" id="hGeld">–</span><span class="sb" id="hGeldS"></span><div class="mini"><i id="hGeldBar" style="width:0"></i></div></div>
-    <div class="tile" style="background:var(--g-sprit)"><a class="cover" href="#sprit" aria-label="Spritkosten öffnen"></a><svg class="deco" data-i="sprit" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Spritkosten</span><span class="val txt" id="hSprit">–</span><span class="sb" id="hSpritS"></span></div>
+    <div class="tile" style="background:var(--t-essen)"><a class="cover" href="#essen" aria-label="Essensplan öffnen"></a><svg class="deco" data-i="essen" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Essen</span><span class="val txt" id="hEssen">–</span><span class="sb" id="hEssenS">Heute</span></div>
+    <div class="tile" style="background:var(--t-geld)"><a class="cover" href="#geld" aria-label="Haushaltsbuch öffnen"></a><svg class="deco" data-i="geld" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Haushaltsbuch</span><span class="val txt" id="hGeld">–</span><span class="sb" id="hGeldS"></span><div class="mini"><i id="hGeldBar" style="width:0"></i></div></div>
+    <div class="tile" style="background:var(--t-sprit)"><a class="cover" href="#sprit" aria-label="Spritkosten öffnen"></a><svg class="deco" data-i="sprit" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Spritkosten</span><span class="val txt" id="hSprit">–</span><span class="sb" id="hSpritS"></span></div>
   </div>
 </section>
 
@@ -385,13 +400,14 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 19</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 20</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
   <button class="btn" id="lIn" style="background:#2e8b4e;color:#fff">Anmelden</button>
   <button class="btn ghost" type="button" id="lUp">Neues Konto erstellen</button>
 </form></div>
+<div id="dock" aria-hidden="true"><svg viewBox="0 0 360 36" preserveAspectRatio="none"><defs><linearGradient id="dockG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a5059" stop-opacity=".6"/><stop offset="1" stop-color="#0b2533" stop-opacity=".96"/></linearGradient></defs><path d="M0 2C70 28 290 28 360 2V36H0Z" fill="url(#dockG)"/><path d="M0 2C70 28 290 28 360 2" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
 <div id="ov" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status"></div>
 
@@ -814,7 +830,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 19</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 20</p>`);
   rMembers();
   $('mAdd').onclick=async()=>{const m=$('mNew').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m)){toast('Bitte eine gültige E-Mail eingeben.');return}
     if(await save(async()=>{chk(await sb.from('hh_members').insert({email:m}));await load('members')})){$('mNew').value='';toast(m+' ist eingeladen')}};

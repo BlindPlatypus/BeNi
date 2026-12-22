@@ -85,6 +85,12 @@ body[data-s=home] #title{display:none}
 body[data-s=home] header .in{justify-content:flex-end}
 
 #login .brand{margin-bottom:4px}
+/* Profilbild */
+#gear.hasimg{padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.7)}
+#gear img{width:100%;height:100%;object-fit:cover;display:block}
+.avbox{display:flex;align-items:center;gap:14px}
+.avbig{width:72px;height:72px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--glass);border:2px solid var(--glass-b);color:var(--soft)}
+.avbig svg{width:36px;height:36px}.avbig img{width:100%;height:100%;object-fit:cover}
 /* ---- Glas-Look & Würfel ---- */
 #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .fan{position:absolute;width:0;height:0;filter:blur(var(--bl,5px))}
@@ -400,7 +406,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 21</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 22</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -781,7 +787,7 @@ const LOAD={
   fahrten:['hh_fahrten',d=>{S.fahrten=d.map(r=>({...r,km:+r.km,t:Date.parse(r.created_at)}));rSprit();rHome()}],
   abrechnung:['hh_abrechnung',d=>{S.abr=Object.fromEntries(d.map(r=>[r.monat,{...r,betrag:+r.betrag}]));rSprit();rHome()}],
   config:['hh_config',d=>{if(d[0]){const c=d[0];S.cfg={...S.cfg,...c,richtwert:+c.richtwert,verbrauch:+c.verbrauch,preis:+c.preis}}rAll()}],
-  members:['hh_members',d=>{S.members=d.map(r=>r.email);if(!ov.hidden&&$('mList'))rMembers()}]
+  members:['hh_members',d=>{S.members=d.map(r=>r.email);S.memRows=d;rGear();if(!ov.hidden&&$('mList'))rMembers()}]
 };
 const BYTABLE=Object.fromEntries(Object.entries(LOAD).map(([k,v])=>[v[0],k]));
 async function load(n){const [t,fn]=LOAD[n];const {data,error}=await sb.from(t).select('*');if(error){if(isNetErr(error))setOffline(true);else $('status').textContent='Verbindung unterbrochen – bitte neu laden';throw error}if(!Q.length)setOffline(false);fn(data)}
@@ -824,15 +830,35 @@ async function start(session){me=session.user;db=true;$('login').hidden=true;doc
 function startOffline(){db=true;$('login').hidden=true;document.body.classList.remove('auth');showCached();setOffline(true)}
 function showLogin(){db=null;me=null;document.body.classList.add('auth');$('login').hidden=false;if(chan){sb.removeChannel(chan);chan=null}}
 
+/* Profilbild */
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+const myAvatar=()=>{const r=(S.memRows||[]).find(x=>me&&x.email===String(me.email).toLowerCase());const u=r&&r.avatar_url;return u&&/^https:\/\//.test(u)?u:null};
+function rGear(){const u=myAvatar();$('gear').innerHTML=u?`<img src="${esc(u)}" alt="">`:PERSON;$('gear').classList.toggle('hasimg',!!u);if($('avPrev'))rAvPrev()}
+function rAvPrev(){const u=myAvatar();$('avPrev').innerHTML=u?`<img src="${esc(u)}" alt="Profilbild">`:PERSON;if($('avDel'))$('avDel').hidden=!u}
+function squareJpeg(file,size=320){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const s=Math.min(img.naturalWidth,img.naturalHeight),c=document.createElement('canvas');c.width=c.height=size;
+    c.getContext('2d').drawImage(img,(img.naturalWidth-s)/2,(img.naturalHeight-s)/2,s,s,0,0,size,size);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('Bild konnte nicht gelesen werden')),'image/jpeg',.86)};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Dieses Bildformat wird nicht unterstützt'))};img.src=url})}
+async function setAvatar(url){await save(async()=>{chk(await sb.from('hh_members').update({avatar_url:url}).eq('email',String(me.email).toLowerCase()));await load('members')});if(!url)toast('Profilbild entfernt')}
+async function uploadAvatar(file){if(!me){toast('Bitte zuerst anmelden.');return}toast('Profilbild wird hochgeladen…');
+  try{const blob=await squareJpeg(file);const path=me.id+'/avatar.jpg';
+    chk(await sb.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'60'}));
+    const pub=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();await setAvatar(pub);toast('Profilbild gespeichert')}
+  catch(e){toast(isNetErr(e)?'Keine Verbindung – Bild nicht gespeichert.':(e.message||'Hochladen hat nicht geklappt.'))}}
+
 /* Einstellungen */
 function rMembers(){const ms=S.members||[];$('mList').innerHTML=ms.map(m=>`<li><div class="txt"><div class="t1">${esc(m)}</div>${me&&m===String(me.email).toLowerCase()?'<div class="muted">Das bist du</div>':''}</div></li>`).join('')}
 $('gear').addEventListener('click',()=>{
-  openSheet(`<h3>Einstellungen</h3><div class="muted">Angemeldet als <b>${esc(me?.email||'')}</b></div>
+  openSheet(`<h3>Einstellungen</h3>
+  <div class="avbox"><span class="avbig" id="avPrev"></span><div class="stack" style="flex:1"><div class="muted">Angemeldet als <b>${esc(me?.email||'')}</b></div>
+  <div class="row"><label class="btn sm" style="text-align:center;cursor:pointer">Profilbild wählen<input type="file" accept="image/*" id="avIn" hidden></label><button class="btn ghost sm" type="button" id="avDel">Entfernen</button></div></div></div>
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 21</p>`);
-  rMembers();
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 22</p>`);
+  rMembers();rAvPrev();
+  $('avIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)uploadAvatar(f)};
+  $('avDel').onclick=()=>setAvatar(null);
   $('mAdd').onclick=async()=>{const m=$('mNew').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m)){toast('Bitte eine gültige E-Mail eingeben.');return}
     if(await save(async()=>{chk(await sb.from('hh_members').insert({email:m}));await load('members')})){$('mNew').value='';toast(m+' ist eingeladen')}};
   $('mOut').onclick=async()=>{closeSheet();try{localStorage.removeItem('beni_ein');localStorage.removeItem('beni_q')}catch(e){}Q=[];await sb.auth.signOut();showLogin()};

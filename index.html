@@ -602,7 +602,7 @@ $('wPrev').onclick=()=>{S.week--;buildWeek()};$('wNext').onclick=()=>{S.week++;b
 /* ===== Haushaltsbuch ===== */
 const SHOPC={kombi:['#0f8a8a','#4fd1c5'],rewe:['#7b3fc4','#b48cf2'],'k&k':['#c47a0f','#f5c04a'],kk:['#c47a0f','#f5c04a'],aldi:['#3b4cc0','#8a9bf5'],lidl:['#c2337a','#f17ab5'],edeka:['#2f7d5b','#7fd1a8']};
 const SPAL=[['#5b6cd6','#a3b0f7'],['#d0567a','#f4a1b9'],['#2f8f9d','#7fd6e0'],['#9a6b2f','#e0b37a'],['#6b4fb3','#b9a3ef'],['#3f8f4f','#94d6a0']];
-const SHOPIMG={kombi:'icons/shops/kombi.png',combi:'icons/shops/kombi.png',aldi:'icons/shops/aldi.png',edeka:'icons/shops/edeka.svg','k&k':'icons/shops/kk.svg',kk:'icons/shops/kk.svg',lidl:'icons/shops/lidl.svg',netto:'icons/shops/netto.svg'};
+const SHOPIMG={kombi:'icons/shops/kombi.png',rewe:'icons/shops/rewe.svg',combi:'icons/shops/kombi.png',aldi:'icons/shops/aldi.png',edeka:'icons/shops/edeka.svg','k&k':'icons/shops/kk.svg',kk:'icons/shops/kk.svg',lidl:'icons/shops/lidl.svg',netto:'icons/shops/netto.svg'};
 function shopBadge(name,size){const n=String(name||'?').trim();const k=n.toLowerCase().replace(/\s+/g,'');
   if(SHOPIMG[k])return `<img class="shop${size?' '+size:''}" src="${SHOPIMG[k]}" alt="">`;
   let c=SHOPC[k];if(!c){let s=0;for(const ch of k)s=(s*31+ch.charCodeAt(0))>>>0;c=SPAL[s%SPAL.length]}

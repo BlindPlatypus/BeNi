@@ -133,7 +133,7 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <section data-v="home">
   <p class="today-l" id="hDate"></p>
   <div class="tiles">
-    <div class="tile" style="background:var(--g-einkauf)"><a class="cover" href="#einkauf" aria-label="Einkauf öffnen"></a><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="einkauf" viewBox="0 0 100 100"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
+    <div class="tile" style="background:var(--g-einkauf)"><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="einkauf" viewBox="0 0 100 100"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
       <div class="acts"><button type="button" id="tAdd" aria-label="Artikel hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="tShop" aria-label="Einkaufen gehen"><svg data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button></div></div>
     <div class="tile" style="background:var(--g-essen)"><a class="cover" href="#essen" aria-label="Essensplan öffnen"></a><svg class="deco" data-i="essen" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="essen" viewBox="0 0 100 100"></svg><span class="nm">Essen</span><span class="val txt" id="hEssen">–</span><span class="sb" id="hEssenS">Heute</span></div>
     <div class="tile" style="background:var(--g-geld)"><a class="cover" href="#geld" aria-label="Haushaltsbuch öffnen"></a><svg class="deco" data-i="geld" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="geld" viewBox="0 0 100 100"></svg><span class="nm">Haushaltsbuch</span><span class="val txt" id="hGeld">–</span><span class="sb" id="hGeldS"></span><div class="mini"><i id="hGeldBar" style="width:0"></i></div></div>
@@ -471,7 +471,7 @@ function parsePart(p){p=p.trim().replace(/\.$/,'');let n=null;const m=p.match(/^
   if(m){n=+m[1];p=m[3]}else{const w=p.split(/\s+/);const v=NUMW[w[0].toLowerCase()];if(v&&w.length>1){n=v;p=w.slice(1).join(' ')}}
   return{name:p.trim(),anzahl:n>1?n:null}}
 async function bulkAdd(text){
-  const parts=text.split(/,|;|\n|\bund\b|\bsowie\b/i).map(s=>s.trim()).filter(Boolean).map(parsePart).filter(p=>p.name);
+  const parts=text.split(/,|;|\n/).map(s=>s.trim()).filter(Boolean).map(parsePart).filter(p=>p.name);
   let added=[],skipped=[];
   for(const p of parts){const st=S.stats[key(p.name)];const name=st?.name||cap(p.name);
     if(findOpen(name)||added.some(a=>key(a)===key(name))){skipped.push(name);continue}
@@ -489,7 +489,7 @@ function rSugg(){const q=$('q').value.trim();const box=$('sugg');
 $('q').addEventListener('input',rSugg);
 $('q').addEventListener('focus',rSugg);
 $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const q=$('q').value.trim();if(!q)return;
-  if(/,|;|\bund\b/i.test(q))bulkAdd(q);else{const f=$('sugg').querySelector('[data-s]');addSheet(f&&key(f.dataset.s).startsWith(key(q))?f.dataset.s:q)}});
+  const sp=splitItems(q);if(sp.items.length>1){$('sugg').hidden=true;handleText(q)}else{const f=$('sugg').querySelector('[data-s]');addSheet(f&&key(f.dataset.s).startsWith(key(q))?f.dataset.s:q)}});
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){$('sugg').hidden=true;addSheet(b.dataset.s)}});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('sugg').hidden=true});
 $('einClear').addEventListener('click',()=>clearDone());
@@ -498,7 +498,39 @@ async function clearDone(){const d=S.ein.filter(i=>i.done);if(!d.length){toast('
 
 /* Sprechen */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
-function handleSpoken(t){t=t.trim();if(!t)return;const parts=t.split(/,|\bund\b/i).filter(s=>s.trim());if(parts.length>1)bulkAdd(t);else{$('q').value=t;addSheet(parsePart(t).name)}}
+/* Gesprochenen oder getippten Text in einzelne Artikel zerlegen */
+const SEP=/,|;|\n|\bund\b|\bsowie\b|\bdann\b|\bnoch\b|\bauch\b/i;
+function splitWords(chunk){const c=chunk.trim().replace(/[.!?]+$/,'');if(!c)return[];
+  if(S.stats[key(c)])return[c];
+  const toks=c.split(/\s+/);if(toks.length<2)return[c];
+  const isNum=t=>/^\d+([.,]\d+)?$/.test(t)||NUMW[t.toLowerCase()]!==undefined||/^(x|×|mal|stück|packungen?|dosen?|flaschen?|kg|g|liter|l)$/i.test(t);
+  const ADJ=/^(rot|grün|gruen|gelb|weiß|weiss|schwarz|braun|frisch|groß|gross|klein|bio|gemischt|gehackt|passiert|getrocknet|geräuchert|griechisch|italienisch|mild|scharf|süß|suess|sauer|fettarm|vegan|vegetarisch|glutenfrei|laktosefrei|tiefgekühlt|jung|mittelalt|gerieben|geschält|ganz|halb|dunkel|dunkl|hell|weich|hart|kalt|natur|stilles?|spritzig)(e|er|es|en|em)?$/i;
+  const isCap=t=>/^[A-ZÄÖÜ]/.test(t)&&!ADJ.test(t);
+  const anyCap=toks.some(isCap);
+  const out=[];let cur=[],hasHead=false;
+  for(const t of toks){
+    const unit=/^(x|×|mal|stück|packungen?|dosen?|flaschen?|kg|g|liter|l)$/i.test(t);
+    const head=anyCap?isCap(t)&&!unit:!isNum(t)&&!ADJ.test(t);
+    if((head||(isNum(t)&&!unit))&&hasHead){out.push(cur.join(' '));cur=[];hasHead=false}
+    cur.push(t);if(head)hasHead=true}
+  if(cur.length)out.push(cur.join(' '));
+  // bekannte Artikel mit mehreren Wörtern wieder zusammenfügen
+  for(let i=0;i<out.length-1;i++){const j=out[i]+' '+out[i+1];if(S.stats[key(j)]||S.stats[key(parsePart(j).name)]){out.splice(i,2,j);i--}}
+  return out}
+function splitItems(text){const chunks=text.split(SEP).map(s=>s.trim()).filter(Boolean);const explicit=chunks.length>1;
+  const items=chunks.flatMap(splitWords).filter(Boolean);return{items,explicit}}
+function confirmItems(items,raw){let sel=items.map(()=>true);
+  openSheet(`<h3>${items.length} Artikel erkannt</h3><p class="muted" style="margin:0">Tippe an, was nicht auf den Zettel soll.</p>
+  <div class="chips" id="ciL">${items.map((t,i)=>`<button type="button" class="chip on" data-i="${i}">${esc(cap(t))}</button>`).join('')}</div>
+  <div class="row"><button class="btn ghost" type="button" id="ciOne">Als 1 Artikel</button><button class="btn" type="button" id="ciOk">Hinzufügen</button></div>`);
+  $('ciL').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;sel[i]=!sel[i];b.classList.toggle('on',sel[i])};
+  $('ciOne').onclick=()=>{closeSheet();addSheet(parsePart(raw).name)};
+  $('ciOk').onclick=()=>{const l=items.filter((_,i)=>sel[i]);closeSheet();if(l.length)bulkAdd(l.join(', '))};}
+function handleText(t){t=t.trim();if(!t)return;const {items,explicit}=splitItems(t);
+  if(items.length<=1){$('q').value=t;addSheet(parsePart(items[0]||t).name);return}
+  if(explicit&&items.length===t.split(SEP).filter(s=>s.trim()).length){bulkAdd(items.join(', '));return}
+  confirmItems(items,t)}
+function handleSpoken(t){handleText(t)}
 $('mic').addEventListener('click',()=>{
   if(!SR){$('q').focus();toast('Nutze das Mikrofon auf deiner Tastatur und tippe dann auf Enter.');return}
   if(rec){rec.stop();return}

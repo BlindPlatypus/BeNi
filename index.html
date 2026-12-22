@@ -385,7 +385,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 18</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 19</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -490,13 +490,28 @@ function rEin(){const h=zettelHTML();const shop=document.body.dataset.s==='einka
   S.ein.forEach(i=>seen.add(i.id));firstZ=false;justId=null;
   const o=openItems().length,sc=$('shopCount');sc.textContent=S.ein.length?(o?`Noch ${o} von ${S.ein.length}`:'Alles im Wagen!'):'';
   if(o!==lastOpen&&lastOpen!==-1){sc.classList.remove('yay');void sc.offsetWidth;sc.classList.add('yay')}lastOpen=o;rFavs();}
+/* Offline-Modus Einkaufszettel: Zettel auf dem Handy speichern, Haken in Warteschlange */
+const LSJ={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let Q=LSJ.get('beni_q',[]);let flushing=false,offline=false;
+const cacheEin=()=>LSJ.set('beni_ein',S.ein);
+function applyQ(list){for(const op of Q){if(op.t==='del'){list=list.filter(x=>x.id!==op.id);continue}const i=list.find(x=>x.id===op.id);if(i){i.done=op.done;i.done_at=op.done_at;i.doneAt=op.done_at?Date.parse(op.done_at):0}}return list}
+function setOffline(on){offline=on;const st=$('status');if(on)st.textContent=Q.length?`Offline – ${Q.length} Änderung${Q.length>1?'en':''} wird gespeichert, sobald Internet da ist`:'Offline – der Einkaufszettel funktioniert trotzdem';else if(/^Offline/.test(st.textContent))st.textContent=''}
+function queueOp(op){Q=Q.filter(o=>o.id!==op.id);Q.push(op);LSJ.set('beni_q',Q);S.ein=applyQ(S.ein.map(x=>({...x})));cacheEin();vt(rEin);rHome();flush()}
+const isNetErr=e=>!navigator.onLine||/fetch|network|Failed to|Load failed/i.test(String(e?.message||e||''));
+async function flush(){if(flushing||!Q.length||!me)return;flushing=true;
+  try{while(Q.length){const op=Q[0];
+    const r=op.t==='del'?await sb.from('hh_einkauf').delete().eq('id',op.id):await sb.from('hh_einkauf').update({done:op.done,done_at:op.done_at}).eq('id',op.id);
+    if(r.error)throw r.error;Q.shift();LSJ.set('beni_q',Q)}
+    setOffline(false);load('einkauf').catch(()=>{})}
+  catch(e){if(isNetErr(e))setOffline(true);else{Q.shift();LSJ.set('beni_q',Q);toast('Eine Änderung am Zettel konnte nicht gespeichert werden.')}}
+  finally{flushing=false}}
 const pend=new Set();
 function onZettel(e){const d=e.target.closest('[data-del]');if(d){e.stopPropagation();save(()=>col('einkauf').doc(d.dataset.del).delete());return}
   if(e.currentTarget.id!=='zettel2')return;
   const t=e.target.closest('[data-tog]');if(!t||pend.has(t.dataset.tog))return;const i=S.ein.find(x=>x.id===t.dataset.tog);if(!i)return;
-  if(i.done){save(()=>col('einkauf').doc(i.id).update({done:false,doneAt:0}));return}
+  if(i.done){queueOp({id:i.id,t:'upd',done:false,done_at:null});return}
   pend.add(i.id);t.classList.add('done','checking');const bx=t.querySelector('.bx');bx.textContent='✓';bx.classList.add('pop');t.querySelector('.w').classList.add('just');
-  setTimeout(async()=>{await save(()=>col('einkauf').doc(i.id).update({done:true,doneAt:Date.now()}));pend.delete(i.id)},RM.matches?0:1050);}
+  setTimeout(()=>{pend.delete(i.id);queueOp({id:i.id,t:'upd',done:true,done_at:new Date().toISOString()})},RM.matches?0:1050);}
 $('zettel').addEventListener('click',onZettel);$('zettel2').addEventListener('click',onZettel);
 
 const favList=()=>Object.values(S.stats).filter(s=>(s.count||0)>=5).sort((a,b)=>b.count-a.count).slice(0,10);
@@ -548,7 +563,8 @@ $('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault
 $('sugg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){$('sugg').hidden=true;addSheet(b.dataset.s)}});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('sugg').hidden=true});
 async function clearDone(){const d=S.ein.filter(i=>i.done);if(!d.length){toast('Nichts abgehakt.');return}
-  for(const i of d){if(!await save(()=>col('einkauf').doc(i.id).delete()))return}toast(d.length+' Artikel vom Zettel genommen');}
+  Q=Q.filter(o=>!d.some(i=>i.id===o.id));for(const i of d)Q.push({id:i.id,t:'del'});LSJ.set('beni_q',Q);
+  S.ein=applyQ(S.ein.map(x=>({...x})));cacheEin();vt(rEin);rHome();flush();toast(d.length+' Artikel vom Zettel genommen');}
 
 /* Sprechen */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
@@ -741,7 +757,7 @@ buildWeek();rAll();route();
 const SB_URL='https://pljazhizkmuydjvizbdp.supabase.co',SB_KEY='sb_publishable_2i_MTc0ni5co_Hzopfa3gw_bMSOk402';
 const sb=window.supabase?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
 const LOAD={
-  einkauf:['hh_einkauf',d=>{S.ein=d.map(r=>({...r,t:Date.parse(r.created_at),doneAt:r.done_at?Date.parse(r.done_at):0}));vt(rEin);rHome()}],
+  einkauf:['hh_einkauf',d=>{S.ein=applyQ(d.map(r=>({...r,t:Date.parse(r.created_at),doneAt:r.done_at?Date.parse(r.done_at):0})));cacheEin();vt(rEin);rHome()}],
   stats:['hh_stats',d=>{S.stats=Object.fromEntries(d.map(r=>[r.key,r]));rFavs();if(!$('sugg').hidden)rSugg()}],
   essen:['hh_essen',d=>{S.essen=Object.fromEntries(d.map(r=>[r.datum,{gericht:r.gericht}]));rEssen();rHome()}],
   ausgaben:['hh_ausgaben',d=>{S.aus=d.map(r=>({...r,betrag:+r.betrag,t:Date.parse(r.created_at)}));rGeld();rHome()}],
@@ -751,7 +767,7 @@ const LOAD={
   members:['hh_members',d=>{S.members=d.map(r=>r.email);if(!ov.hidden&&$('mList'))rMembers()}]
 };
 const BYTABLE=Object.fromEntries(Object.entries(LOAD).map(([k,v])=>[v[0],k]));
-async function load(n){const [t,fn]=LOAD[n];const {data,error}=await sb.from(t).select('*');if(error){$('status').textContent='Verbindung unterbrochen – bitte neu laden';throw error}$('status').textContent='';fn(data)}
+async function load(n){const [t,fn]=LOAD[n];const {data,error}=await sb.from(t).select('*');if(error){if(isNetErr(error))setOffline(true);else $('status').textContent='Verbindung unterbrochen – bitte neu laden';throw error}if(!Q.length)setOffline(false);fn(data)}
 const loadAll=()=>Promise.all(Object.keys(LOAD).map(n=>load(n).catch(()=>{})));
 const chk=r=>{if(r.error)throw r.error;return r};
 const TBL={einkauf:['hh_einkauf','id'],ausgaben:['hh_ausgaben','id'],fahrten:['hh_fahrten','id'],abrechnung:['hh_abrechnung','monat'],essen:['hh_essen','datum']};
@@ -763,8 +779,9 @@ function col(n){const [t,pk]=TBL[n];return{
     delete:async()=>{chk(await sb.from(t).delete().eq(pk,id));load(n).catch(()=>{})}})}}
 let chan=null;const deb={};
 function subscribe(){if(chan)return;chan=sb.channel('beni').on('postgres_changes',{event:'*',schema:'public'},p=>{const n=BYTABLE[p.table];if(!n)return;clearTimeout(deb[n]);deb[n]=setTimeout(()=>load(n).catch(()=>{}),250)}).subscribe()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&db)loadAll()});
-addEventListener('online',()=>{if(db)loadAll()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&db){flush();loadAll()}});
+addEventListener('online',async()=>{if(!me){try{const {data:{session}}=await sb.auth.getSession();if(session){start(session);return}}catch(e){}}if(db){flush();loadAll()}});
+addEventListener('offline',()=>setOffline(true));
 
 /* Anmeldung */
 const lMsg=t=>$('lMsg').textContent=t;
@@ -785,7 +802,9 @@ $('lUp').addEventListener('click',async()=>{const email=$('lMail').value.trim(),
   const s=r.data.session||(await sb.auth.signInWithPassword({email,password})).data.session;$('lUp').disabled=false;
   if(s)start(s);else lMsg('Konto erstellt – bitte jetzt anmelden.')});
 let me=null;
-async function start(session){me=session.user;db=true;$('login').hidden=true;document.body.classList.remove('auth');$('lPass').value='';await loadAll();subscribe()}
+function showCached(){const c=LSJ.get('beni_ein',null);if(c&&!S.ein.length){S.ein=applyQ(c);rEin();rHome()}}
+async function start(session){me=session.user;db=true;$('login').hidden=true;document.body.classList.remove('auth');$('lPass').value='';showCached();if(!navigator.onLine)setOffline(true);flush();await loadAll();subscribe()}
+function startOffline(){db=true;$('login').hidden=true;document.body.classList.remove('auth');showCached();setOffline(true)}
 function showLogin(){db=null;me=null;document.body.classList.add('auth');$('login').hidden=false;if(chan){sb.removeChannel(chan);chan=null}}
 
 /* Einstellungen */
@@ -795,17 +814,17 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 18</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 19</p>`);
   rMembers();
   $('mAdd').onclick=async()=>{const m=$('mNew').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m)){toast('Bitte eine gültige E-Mail eingeben.');return}
     if(await save(async()=>{chk(await sb.from('hh_members').insert({email:m}));await load('members')})){$('mNew').value='';toast(m+' ist eingeladen')}};
-  $('mOut').onclick=async()=>{closeSheet();await sb.auth.signOut();showLogin()};
+  $('mOut').onclick=async()=>{closeSheet();try{localStorage.removeItem('beni_ein');localStorage.removeItem('beni_q')}catch(e){}Q=[];await sb.auth.signOut();showLogin()};
 });
 
 (async()=>{
   if(!sb){$('status').textContent='Offline – App konnte nicht laden';return}
-  const {data:{session}}=await sb.auth.getSession();
-  if(session)start(session);else showLogin();
+  let session=null;try{session=(await sb.auth.getSession()).data.session}catch(e){}
+  if(session)start(session);else if(!navigator.onLine&&LSJ.get('beni_ein',null))startOffline();else showLogin();
   sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT')showLogin()});
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

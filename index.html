@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{--ld0:#f3f5f2;--ld1:#141a17;--ld2:#5d6862;--ld3:#dfe4e0;--ld4:#ffffff;--ld5:#2b8048;--ld6:#c2560a;--ld7:#2a5fc4;--ld8:#b3261e;--ld9:#ffffff;--ld10:#ecf6ee;--ld11:#d5e8da;--ld12:#fdf1e4;--ld13:#f1dcc4;--ld14:#ebf2fd;--ld15:#d3e0f5;--ld16:#fcedeb;--ld17:#f2d6d2;--ld18:#fff;--ld19:#f1f0ec;--ld20:#f2a3a3;--ld21:#d3d9e0;--ld22:#fff1dc;--ld23:#8a4a00}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ld0:#111513;--ld1:#eef2ef;--ld2:#9aa69f;--ld3:#283029;--ld4:#1a201c;--ld5:#6fd08a;--ld6:#f5a742;--ld7:#7fb0f5;--ld8:#f07a66;--ld9:#111513;--ld10:#0e1a12;--ld11:#22352a;--ld12:#1d140b;--ld13:#3a2918;--ld14:#0d1522;--ld15:#1f2c42;--ld16:#1e0f0e;--ld17:#3d2321;--ld18:#0d110f;--ld19:#22272a;--ld20:#7a3b3b;--ld21:#343d45;--ld22:#3a2a12;--ld23:#ffc670}}
-:root[data-theme=dark]{--ld0:#111513;--ld1:#eef2ef;--ld2:#9aa69f;--ld3:#283029;--ld4:#1a201c;--ld5:#6fd08a;--ld6:#f5a742;--ld7:#7fb0f5;--ld8:#f07a66;--ld9:#111513;--ld10:#0e1a12;--ld11:#22352a;--ld12:#1d140b;--ld13:#3a2918;--ld14:#0d1522;--ld15:#1f2c42;--ld16:#1e0f0e;--ld17:#3d2321;--ld18:#0d110f;--ld19:#22272a;--ld20:#7a3b3b;--ld21:#343d45;--ld22:#3a2a12;--ld23:#ffc670}
+:root{--paper:rgba(241,240,236,.9);--glass:rgba(255,255,255,.58);--glass-b:rgba(255,255,255,.8);--glass-s:0 10px 30px -16px rgba(20,40,80,.35);--ld0:#f3f5f2;--ld1:#141a17;--ld2:#5d6862;--ld3:#dfe4e0;--ld4:#ffffff;--ld5:#2b8048;--ld6:#c2560a;--ld7:#2a5fc4;--ld8:#b3261e;--ld9:#ffffff;--ld10:#ecf6ee;--ld11:#d5e8da;--ld12:#fdf1e4;--ld13:#f1dcc4;--ld14:#ebf2fd;--ld15:#d3e0f5;--ld16:#fcedeb;--ld17:#f2d6d2;--ld18:#fff;--ld19:#f1f0ec;--ld20:#f2a3a3;--ld21:#d3d9e0;--ld22:#fff1dc;--ld23:#8a4a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:rgba(34,39,42,.88);--glass:rgba(28,34,38,.55);--glass-b:rgba(255,255,255,.1);--glass-s:0 10px 30px -14px rgba(0,0,0,.6);--ld0:#111513;--ld1:#eef2ef;--ld2:#9aa69f;--ld3:#283029;--ld4:#1a201c;--ld5:#6fd08a;--ld6:#f5a742;--ld7:#7fb0f5;--ld8:#f07a66;--ld9:#111513;--ld10:#0e1a12;--ld11:#22352a;--ld12:#1d140b;--ld13:#3a2918;--ld14:#0d1522;--ld15:#1f2c42;--ld16:#1e0f0e;--ld17:#3d2321;--ld18:#0d110f;--ld19:#22272a;--ld20:#7a3b3b;--ld21:#343d45;--ld22:#3a2a12;--ld23:#ffc670}}
+:root[data-theme=dark]{--paper:rgba(34,39,42,.88);--glass:rgba(28,34,38,.55);--glass-b:rgba(255,255,255,.1);--glass-s:0 10px 30px -14px rgba(0,0,0,.6);--ld0:#111513;--ld1:#eef2ef;--ld2:#9aa69f;--ld3:#283029;--ld4:#1a201c;--ld5:#6fd08a;--ld6:#f5a742;--ld7:#7fb0f5;--ld8:#f07a66;--ld9:#111513;--ld10:#0e1a12;--ld11:#22352a;--ld12:#1d140b;--ld13:#3a2918;--ld14:#0d1522;--ld15:#1f2c42;--ld16:#1e0f0e;--ld17:#3d2321;--ld18:#0d110f;--ld19:#22272a;--ld20:#7a3b3b;--ld21:#343d45;--ld22:#3a2a12;--ld23:#ffc670}
 :root{color-scheme:light dark;--bg:var(--ld0);--ink:var(--ld1);--soft:var(--ld2);--line:var(--ld3);--card:var(--ld4);
 --g-einkauf:linear-gradient(145deg,#2e8b4e,#7fcf6e);--g-essen:linear-gradient(145deg,#d9620b,#f4a62a);--g-geld:linear-gradient(145deg,#2a62c9,#6fa8f0);--g-sprit:linear-gradient(145deg,#b3261e,#ec6a52);
 --c-einkauf:var(--ld5);--c-essen:var(--ld6);--c-geld:var(--ld7);--c-sprit:var(--ld8);--grad:var(--g-einkauf);--acc:var(--c-einkauf);
@@ -38,9 +38,36 @@ input,select{font-size:16px;background:var(--card);border:1px solid var(--line);
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .muted{color:var(--soft);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Glas-Look & Würfel ---- */
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#bgfx svg{position:absolute;animation:float var(--d,16s) ease-in-out infinite;animation-delay:var(--dl,0s);filter:drop-shadow(0 18px 24px rgba(0,0,0,.12))}
+#bgfx svg.b1{filter:blur(3px)}#bgfx svg.b2{filter:blur(8px);opacity:.8}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-18px) rotate(calc(var(--r,0deg) + 8deg))}}
+header,main{position:relative;z-index:1}
+body{background-image:linear-gradient(165deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%);background-attachment:fixed}
+.card,.dy,.seg,.nav button,.chip,input,select,.paper,#sugg,.btn.ghost,#gear{background-color:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--glass-b);box-shadow:var(--glass-s)}
+.card{border-radius:24px}
+.dy{border-radius:18px}
+input,select{border-radius:14px}
+.paper{background-color:var(--paper)}
+#sheet{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border-top:1px solid var(--glass-b)}
+.btn{border-radius:999px;background:var(--grad);color:#fff;box-shadow:0 10px 22px -10px var(--acc),inset 0 1px 0 rgba(255,255,255,.35);letter-spacing:.01em}
+.btn.ghost{color:var(--ink)}
+.seg{border-radius:999px;padding:3px;gap:3px}.seg button{border-radius:999px}
+.seg button.on,.chip.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px -8px var(--acc)}
+#mic{background:var(--grad);color:#fff;border-radius:16px;box-shadow:0 10px 22px -10px var(--acc)}
+.tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16),0 18px 34px -16px rgba(0,0,0,.45)}
+.tile .cube{position:absolute;right:-8px;bottom:-8px;width:58px;height:58px;opacity:.9;animation:float 9s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));pointer-events:none}
+.tile:nth-child(2) .cube{animation-delay:-2s}.tile:nth-child(3) .cube{animation-delay:-4s}.tile:nth-child(4) .cube{animation-delay:-6s}
+body:not([data-s=home]) header{box-shadow:0 14px 34px -18px var(--acc)}
+body.auth header,body.auth main{display:none}
+#login{background:transparent}
+#login .box{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glass-b);box-shadow:var(--glass-s);border-radius:28px;padding:26px 20px}
 </style>
 </head>
 <body data-s="home">
+<div id="bgfx" aria-hidden="true"></div>
 
 <style>
 header{position:relative;overflow:hidden;padding:calc(16px + env(safe-area-inset-top)) 16px 14px}
@@ -106,11 +133,11 @@ section[data-v]{display:none}section[data-v].on{display:block}
 <section data-v="home">
   <p class="today-l" id="hDate"></p>
   <div class="tiles">
-    <div class="tile" style="background:var(--g-einkauf)"><a class="cover" href="#einkauf" aria-label="Einkauf öffnen"></a><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
+    <div class="tile" style="background:var(--g-einkauf)"><a class="cover" href="#einkauf" aria-label="Einkauf öffnen"></a><svg class="deco" data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="einkauf" viewBox="0 0 100 100"></svg><span class="nm">Einkauf</span><span class="val" id="hEin">–</span><span class="sb" id="hEinS">Artikel offen</span>
       <div class="acts"><button type="button" id="tAdd" aria-label="Artikel hinzufügen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="tShop" aria-label="Einkaufen gehen"><svg data-i="einkauf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button></div></div>
-    <div class="tile" style="background:var(--g-essen)"><a class="cover" href="#essen" aria-label="Essensplan öffnen"></a><svg class="deco" data-i="essen" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Essen</span><span class="val txt" id="hEssen">–</span><span class="sb" id="hEssenS">Heute</span></div>
-    <div class="tile" style="background:var(--g-geld)"><a class="cover" href="#geld" aria-label="Haushaltsbuch öffnen"></a><svg class="deco" data-i="geld" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Haushaltsbuch</span><span class="val txt" id="hGeld">–</span><span class="sb" id="hGeldS"></span><div class="mini"><i id="hGeldBar" style="width:0"></i></div></div>
-    <div class="tile" style="background:var(--g-sprit)"><a class="cover" href="#sprit" aria-label="Spritkosten öffnen"></a><svg class="deco" data-i="sprit" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><span class="nm">Spritkosten</span><span class="val txt" id="hSprit">–</span><span class="sb" id="hSpritS"></span></div>
+    <div class="tile" style="background:var(--g-essen)"><a class="cover" href="#essen" aria-label="Essensplan öffnen"></a><svg class="deco" data-i="essen" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="essen" viewBox="0 0 100 100"></svg><span class="nm">Essen</span><span class="val txt" id="hEssen">–</span><span class="sb" id="hEssenS">Heute</span></div>
+    <div class="tile" style="background:var(--g-geld)"><a class="cover" href="#geld" aria-label="Haushaltsbuch öffnen"></a><svg class="deco" data-i="geld" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="geld" viewBox="0 0 100 100"></svg><span class="nm">Haushaltsbuch</span><span class="val txt" id="hGeld">–</span><span class="sb" id="hGeldS"></span><div class="mini"><i id="hGeldBar" style="width:0"></i></div></div>
+    <div class="tile" style="background:var(--g-sprit)"><a class="cover" href="#sprit" aria-label="Spritkosten öffnen"></a><svg class="deco" data-i="sprit" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></svg><svg class="cube" data-c="sprit" viewBox="0 0 100 100"></svg><span class="nm">Spritkosten</span><span class="val txt" id="hSprit">–</span><span class="sb" id="hSpritS"></span></div>
   </div>
 </section>
 
@@ -296,7 +323,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;display:none;z-index:30;max-width:90vw}
 </style>
 <style>
-#login{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#login{position:fixed;inset:0;z-index:40;background:transparent;display:flex;align-items:center;justify-content:center;padding:24px}
 #login[hidden]{display:none}
 #login .box{width:100%;max-width:380px;display:grid;gap:12px;animation:pageIn .5s cubic-bezier(.2,.8,.2,1) both}
 #login .logo{display:grid;grid-template-columns:repeat(2,44px);gap:6px;margin:0 auto 6px}
@@ -366,10 +393,21 @@ const closeSheet=()=>{ov.hidden=true;sheet.innerHTML=''};
 ov.addEventListener('click',e=>{if(e.target===ov)closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeSheet()});
 
+
+/* Würfel */
+const PAL={einkauf:['#b8f0a8','#5fbf6e','#2e8b4e'],essen:['#ffd27a','#f4a62a','#d0560a'],geld:['#bcd8ff','#6fa8f0','#2a5fc4'],sprit:['#ffb3a3','#ec6a52','#a8231b']};
+const cube=([a,b,c])=>`<polygon points="50,6 92,28 50,50 8,28" fill="${a}"/><polygon points="8,28 50,50 50,96 8,74" fill="${b}"/><polygon points="92,28 50,50 50,96 92,74" fill="${c}"/><polygon points="50,6 92,28 50,50 8,28" fill="url(#gl)" opacity=".5"/>`;
+const GL='<defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>';
+document.querySelectorAll('svg.cube').forEach(s=>s.innerHTML=GL+cube(PAL[s.dataset.c]));
+const SPOTS=[[-9,24,110,'b1',-12,17],[84,14,76,'',14,14],[87,50,60,'b2',22,19],[-7,70,92,'',8,15],[72,84,120,'b1',-18,21],[36,95,80,'b2',30,18],[46,55,40,'b2',0,13]];
+function setCubes(sec){const keys=Object.keys(PAL);
+  $('bgfx').innerHTML=SPOTS.map(([x,y,s,b,r,d],i)=>{const k=sec==='home'?keys[i%4]:(i%3===2?keys[(keys.indexOf(sec)+1+i)%4]:sec);
+    return `<svg class="${b}" viewBox="0 0 100 100" style="left:${x}vw;top:${y}vh;width:${s}px;height:${s}px;--r:${r}deg;--d:${d}s;--dl:${-i*2}s">${GL}${cube(PAL[k])}</svg>`}).join('')}
+
 /* Routing */
 function route(){const v=(location.hash||'#home').slice(1);const t=TITLES[v]?v:'home';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===t));
-  document.body.dataset.s=SEC[t]||'home';$('back').hidden=t==='home';
+  document.body.dataset.s=SEC[t]||'home';setCubes(SEC[t]||'home');$('back').hidden=t==='home';
   const hi=$('hIcon');hi.innerHTML=ICONS[SEC[t]]||'';hi.classList.remove('go');void hi.getBoundingClientRect();hi.classList.add('go');$('title').textContent=TITLES[t];
   if(t==='einkaufen')rEin();if(t==='home')document.querySelectorAll('.tile').forEach(x=>{x.style.animation='none';void x.offsetWidth;x.style.animation=''});closeSheet();$('sugg').hidden=true;scrollTo(0,0);}
 addEventListener('hashchange',route);
@@ -641,8 +679,8 @@ $('lUp').addEventListener('click',async()=>{const email=$('lMail').value.trim(),
   const s=r.data.session||(await sb.auth.signInWithPassword({email,password})).data.session;$('lUp').disabled=false;
   if(s)start(s);else lMsg('Konto erstellt – bitte jetzt anmelden.')});
 let me=null;
-async function start(session){me=session.user;db=true;$('login').hidden=true;$('lPass').value='';await loadAll();subscribe()}
-function showLogin(){db=null;me=null;$('login').hidden=false;if(chan){sb.removeChannel(chan);chan=null}}
+async function start(session){me=session.user;db=true;$('login').hidden=true;document.body.classList.remove('auth');$('lPass').value='';await loadAll();subscribe()}
+function showLogin(){db=null;me=null;document.body.classList.add('auth');$('login').hidden=false;if(chan){sb.removeChannel(chan);chan=null}}
 
 /* Einstellungen */
 function rMembers(){const ms=S.members||[];$('mList').innerHTML=ms.map(m=>`<li><div class="txt"><div class="t1">${esc(m)}</div>${me&&m===String(me.email).toLowerCase()?'<div class="muted">Das bist du</div>':''}</div></li>`).join('')}

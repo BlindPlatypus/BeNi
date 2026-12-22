@@ -655,11 +655,11 @@ $('wPrev').onclick=()=>{S.week--;buildWeek()};$('wNext').onclick=()=>{S.week++;b
 /* ===== Haushaltsbuch ===== */
 const SHOPC={kombi:['#0f8a8a','#4fd1c5'],rewe:['#7b3fc4','#b48cf2'],'k&k':['#c47a0f','#f5c04a'],kk:['#c47a0f','#f5c04a'],aldi:['#3b4cc0','#8a9bf5'],lidl:['#c2337a','#f17ab5'],edeka:['#2f7d5b','#7fd1a8']};
 const SPAL=[['#5b6cd6','#a3b0f7'],['#d0567a','#f4a1b9'],['#2f8f9d','#7fd6e0'],['#9a6b2f','#e0b37a'],['#6b4fb3','#b9a3ef'],['#3f8f4f','#94d6a0']];
-const SHOPIMG={kombi:'icons/shops/kombi.png',rewe:'icons/shops/rewe.svg',combi:'icons/shops/kombi.png',aldi:'icons/shops/aldi.png',edeka:'icons/shops/edeka.svg','k&k':'icons/shops/kk.svg',kk:'icons/shops/kk.svg',lidl:'icons/shops/lidl.svg',netto:'icons/shops/netto.svg'};
+const SHOPIMG={kombi:'icons/shops/kombi.png',rewe:'icons/shops/rewe.svg',combi:'icons/shops/kombi.png',aldi:'icons/shops/aldi.png',edeka:'icons/shops/edeka.svg','k&k':'icons/shops/kk.svg','k+k':'icons/shops/kk.svg',kk:'icons/shops/kk.svg',lidl:'icons/shops/lidl.svg',netto:'icons/shops/netto.svg'};
 function shopBadge(name,size){const n=String(name||'?').trim();const k=n.toLowerCase().replace(/\s+/g,'');
   if(SHOPIMG[k])return `<img class="shop${size?' '+size:''}" src="${SHOPIMG[k]}" alt="">`;
   let c=SHOPC[k];if(!c){let s=0;for(const ch of k)s=(s*31+ch.charCodeAt(0))>>>0;c=SPAL[s%SPAL.length]}
-  const ini=/&/.test(n)?n.replace(/\s+/g,'').slice(0,3).toUpperCase():(n.split(/\s+/).length>1?n.split(/\s+/).map(w=>w[0]).join('').slice(0,2):n.charAt(0)).toUpperCase();
+  const ini=/[&+]/.test(n)?n.replace(/\s+/g,'').slice(0,3).toUpperCase():(n.split(/\s+/).length>1?n.split(/\s+/).map(w=>w[0]).join('').slice(0,2):n.charAt(0)).toUpperCase();
   return `<span class="shop${size?' '+size:''}" style="background:linear-gradient(145deg,${c[0]},${c[1]})" aria-hidden="true">${esc(ini)}</span>`}
 const rwColor=p=>p>1?'var(--over)':p>=.75?'var(--warn)':'var(--ok)';
 const monthSum=m=>S.aus.filter(a=>String(a.datum||'').startsWith(m)).reduce((s,a)=>s+num(a.betrag),0);
@@ -667,7 +667,7 @@ function topLaeden(){const c={};for(const a of S.aus){const l=(a.laden||'').trim
 function rGeld(){
   const rw=num(S.cfg.richtwert)||300;const tl=topLaeden();
   $('laeden').innerHTML=tl.map(l=>`<option value="${esc(l)}">`).join('');
-  const LS=Array.isArray(S.cfg.laeden)&&S.cfg.laeden.length?S.cfg.laeden:['Kombi','Rewe','K&K','Aldi','Lidl','Edeka'];
+  const LS=Array.isArray(S.cfg.laeden)&&S.cfg.laeden.length?S.cfg.laeden:['Combi','Rewe','K+K','Aldi','Lidl','Edeka'];
   $('gShops').innerHTML=LS.map(l=>`<button type="button" class="sh${S.gShop===l?' on':''}" data-shop="${esc(l)}" aria-pressed="${S.gShop===l}">${shopBadge(l)}<span>${esc(l)}</span></button>`).join('')+
     (S.gShop&&!LS.includes(S.gShop)?`<button type="button" class="sh on" data-shop="${esc(S.gShop)}" aria-pressed="true">${shopBadge(S.gShop)}<span>${esc(S.gShop)}</span></button>`:'')+
     `<button type="button" class="sh" id="gOtherBtn"><span class="plus">+</span><span>Sonstige</span></button>`;
@@ -697,7 +697,7 @@ function rGeld(){
 $('gShops').addEventListener('click',e=>{if(e.target.closest('#gOtherBtn')){const o=$('gOther');o.hidden=!o.hidden;if(!o.hidden)$('gOtherIn').focus();return}
   const b=e.target.closest('[data-shop]');if(!b)return;S.gShop=S.gShop===b.dataset.shop?null:b.dataset.shop;$('gOther').hidden=true;rGeld()});
 const addOther=()=>{const n=cap($('gOtherIn').value.trim());if(!n){toast('Bitte einen Laden eingeben.');return}
-  const LS=Array.isArray(S.cfg.laeden)&&S.cfg.laeden.length?S.cfg.laeden:['Kombi','Rewe','K&K','Aldi','Lidl','Edeka'];
+  const LS=Array.isArray(S.cfg.laeden)&&S.cfg.laeden.length?S.cfg.laeden:['Combi','Rewe','K+K','Aldi','Lidl','Edeka'];
   S.gShop=n;$('gOtherIn').value='';$('gOther').hidden=true;
   if(!LS.some(x=>x.toLowerCase()===n.toLowerCase()))saveCfg({laeden:[...LS,n]});else rGeld();toast(n+' ausgewählt')};
 $('gOtherOk').addEventListener('click',addOther);

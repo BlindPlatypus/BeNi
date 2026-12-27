@@ -131,6 +131,10 @@ body:not([data-s=home]) header{box-shadow:0 14px 34px -18px var(--acc)}
 body.auth header,body.auth main{display:none}
 #login{background:transparent}
 #login .box{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glass-b);box-shadow:var(--glass-s);border-radius:28px;padding:26px 20px}
+/* iOS: Datumsfelder nicht breiter als ihre Spalte */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;line-height:1.2}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.row>*{min-width:0;max-width:100%}
 </style>
 </head>
 <body data-s="home">
@@ -431,7 +435,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 31</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 32</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -963,7 +967,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 31</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 32</p>`);
   rMembers();rAvPrev();
   $('avIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)uploadAvatar(f)};
   $('avDel').onclick=()=>setAvatar(null);

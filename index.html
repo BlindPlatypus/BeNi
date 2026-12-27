@@ -414,7 +414,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 25</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 26</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -768,7 +768,7 @@ function rSprit(){
   const c1=tk.reduce((s,t)=>s+num(t.betrag),0),c2=tk.reduce((s,t)=>s+num(t.betrag_nicole),0),mx=Math.max(k1,k2,1);
   $('sCmp').innerHTML=[[n1,k1,c1],[n2,k2,c2]].map(([n,k,c])=>`<div class="cr"><b>${esc(n)}</b><span class="cb"><i style="width:${k?Math.max(3,k/mx*100).toFixed(1):0}%"></i></span><span class="amt">${esc(fmtKm(k))} km</span><span class="amt cc">${esc(eur(c))}</span></div>`).join('');
   const ok2=m===cur?openKm(0)+openKm(1):0;$('sCmpHint').textContent='Gemeinsame Fahrten zählen je zur Hälfte. Kosten aus den Tankungen dieses Monats'+(ok2?`; ${fmtKm(ok2)} km sind noch nicht abgerechnet.`:'.');
-  $('sTanks').innerHTML=tk.length?tk.map(t=>`<li><span class="tk">⛽</span><div class="txt"><div class="t1">${esc(fmtD(t.datum))} · ${esc(fmtL(t.preis))} €/l</div><div class="muted">${esc(n1)} ${esc(fmtKm(t.km_ben))} km · ${esc(n2)} ${esc(fmtKm(t.km_nicole))} km (${esc(eur(t.betrag_nicole))})</div></div><span class="amt">${esc(eur(t.betrag))}</span>${paid?'':`<button class="del" data-tdel="${esc(t.id)}" aria-label="Tankung löschen">×</button>`}</li>`).join(''):'<li class="empty">Noch keine Tankung.</li>';
+  $('sTanks').innerHTML=tk.length?tk.map(t=>`<li data-tedit="${esc(t.id)}" style="cursor:pointer"><span class="tk">⛽</span><div class="txt"><div class="t1">${esc(DAYN[new Date(t.datum+'T12:00').getDay()]||'')} ${esc(fmtD(t.datum))} · ${esc(n2)} hat ${t.summe?'für '+esc(eur(t.summe))+' ':''}getankt</div><div class="muted">${esc(fmtL(t.preis))} €/l${t.summe?' · ≈ '+esc((t.summe/t.preis).toLocaleString('de-DE',{maximumFractionDigits:1}))+' l':' · Betrag antippen zum Nachtragen'}</div><div class="muted">${esc(n1)} ${esc(fmtKm(t.km_ben))} km = ${esc(eur(t.betrag))} · ${esc(n2)} ${esc(fmtKm(t.km_nicole))} km = ${esc(eur(t.betrag_nicole))}</div></div>${paid?'':`<button class="del" data-tdel="${esc(t.id)}" aria-label="Tankung löschen">×</button>`}</li>`).join(''):'<li class="empty">Noch keine Tankung.</li>';
   const es=S.fahrten.filter(f=>String(f.datum||'').startsWith(m)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||(b.t||0)-(a.t||0));
   $('sList').innerHTML=es.length?es.map(f=>{const tag=f.tankung_id?'<span class="tag ok">abgerechnet</span>':'<span class="tag">offen</span>';
     return `<li><div class="txt"><div class="t1">${esc(werName(WER(f)))}${f.strecke?' · '+esc(f.strecke):''} ${tag}</div><div class="muted">${esc(DAYN[new Date(f.datum+'T12:00').getDay()]||'')} ${esc(fmtD(f.datum))}</div></div><span class="amt">${esc(num(f.km).toLocaleString('de-DE'))} km</span>${f.tankung_id?'':`<button class="del" data-del="${esc(f.id)}" aria-label="Fahrt löschen">×</button>`}</li>`}).join(''):'<li class="empty">Noch keine Fahrten in diesem Monat.</li>';
@@ -789,21 +789,25 @@ $('fSprit').addEventListener('submit',async e=>{e.preventDefault();const km=Math
   const d=$('sDatum').value||today();if(await addFahrt(km,cap($('sStrecke').value.trim()),d)){$('sKm').value='';$('sStrecke').value='';S.sMonth=d.slice(0,7);rSprit()}});
 $('sFav').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)addFahrt(num(b.dataset.km),b.dataset.st,today())});
 $('sList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d)save(()=>col('fahrten').doc(d.dataset.del).delete())});
-$('sTanks').addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');if(!d)return;
+$('sTanks').addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');
+  if(!d){const li=e.target.closest('[data-tedit]');if(!li)return;const t=S.tanks.find(x=>x.id===li.dataset.tedit);if(!t)return;
+    openSheet(`<h3>Tankung vom ${esc(fmtD(t.datum))}</h3><div class="muted">Für wie viel wurde getankt?</div><input id="teS" inputmode="decimal" placeholder="z. B. 65,40" value="${t.summe?esc(String(t.summe).replace('.',',')):''}" autocomplete="off"><div class="row"><button class="btn ghost" type="button" id="shC">Abbrechen</button><button class="btn" type="button" id="shOk">Speichern</button></div>`);
+    $('shC').onclick=closeSheet;$('shOk').onclick=async()=>{const su=num($('teS').value);if(su<=0){toast('Bitte einen Betrag eingeben.');return}closeSheet();if(await save(async()=>{chk(await sb.from('hh_tankungen').update({summe:Math.round(su*100)/100}).eq('id',t.id));await load('tanks')}))toast('Betrag gespeichert')};return}
   openSheet(`<h3>Tankung löschen?</h3><p style="margin:0">Die damit abgerechneten Fahrten von ${esc(N()[0])} werden wieder „offen“ und beim nächsten Tanken neu berechnet.</p><div class="row"><button class="btn ghost" type="button" id="shC">Abbrechen</button><button class="btn" type="button" id="shOk">Löschen</button></div>`);
   $('shC').onclick=closeSheet;$('shOk').onclick=async()=>{closeSheet();if(await save(async()=>{chk(await sb.from('hh_tankungen').delete().eq('id',d.dataset.tdel));await Promise.all([load('tanks'),load('fahrten')])}))toast('Tankung gelöscht')}});
 $('sTank').addEventListener('click',()=>{const [n1,n2]=N(),v=num(S.cfg.verbrauch),ok=openKm();
   openSheet(`<h3>⛽ ${esc(n2)} hat getankt</h3><p class="muted" style="margin:0">Trag den Spritpreis pro Liter von der Tankstelle ein. Damit werden ${esc(n1)}s offene Fahrten abgerechnet.</p>
-  <div class="row"><input id="tPreis" inputmode="decimal" placeholder="Preis €/l, z. B. 1,79" autocomplete="off"><input id="tDatum" type="date" value="${today()}"></div>
+  <div class="row"><input id="tSumme" inputmode="decimal" placeholder="Getankt für €, z. B. 65,40" autocomplete="off"><input id="tPreis" inputmode="decimal" placeholder="Preis €/l, z. B. 1,79" autocomplete="off"></div>
+  <input id="tDatum" type="date" value="${today()}" aria-label="Datum der Tankung">
   <div class="card" style="margin:0;padding:12px" id="tPrev"></div>
   <div class="row"><button class="btn ghost" type="button" id="shC">Abbrechen</button><button class="btn" type="button" id="shOk">Speichern</button></div>`);
   const kmTo=(d,p=0)=>S.fahrten.filter(f=>!f.tankung_id&&String(f.datum)<=d).reduce((s,f)=>s+share(f,p),0);
   const upd=()=>{const p=num($('tPreis').value),d=$('tDatum').value||today(),k=kmTo(d);
     const kn=kmTo(d,1);$('tPrev').innerHTML=`<div class="muted">${esc(n1)}: ${fmtKm(k)} km × ${v.toLocaleString('de-DE')} l/100 km${p>0?' × '+esc(fmtL(p))+' €/l':''}</div><div class="big" style="font-size:28px">${p>0?esc(eur(Math.round(k*v/100*p*100)/100)):'–'}</div><div class="muted">${esc(n2)}: ${fmtKm(kn)} km${p>0?' · '+esc(eur(Math.round(kn*v/100*p*100)/100)):''}</div>`};
-  upd();$('tPreis').oninput=upd;$('tDatum').onchange=upd;$('tPreis').focus();
+  upd();$('tPreis').oninput=upd;$('tDatum').onchange=upd;$('tSumme').focus();
   $('shC').onclick=closeSheet;
-  $('shOk').onclick=async()=>{const p=num($('tPreis').value);if(p<=0||p>5){toast('Bitte einen gültigen Literpreis eingeben, z. B. 1,79.');return}const d=$('tDatum').value||today();closeSheet();
-    if(await save(async()=>{chk(await sb.rpc('hh_tanken',{p_datum:d,p_preis:Math.round(p*1000)/1000}));await Promise.all([load('tanks'),load('fahrten')])})){S.sMonth=d.slice(0,7);rSprit();toast('Tankung gespeichert')}};});
+  $('shOk').onclick=async()=>{const p=num($('tPreis').value),su=num($('tSumme').value);if(su<=0){toast('Bitte eintragen, für wie viel getankt wurde.');return}if(p<=0||p>5){toast('Bitte einen gültigen Literpreis eingeben, z. B. 1,79.');return}const d=$('tDatum').value||today();closeSheet();
+    if(await save(async()=>{chk(await sb.rpc('hh_tanken',{p_datum:d,p_preis:Math.round(p*1000)/1000,p_summe:Math.round(su*100)/100}));await Promise.all([load('tanks'),load('fahrten')])})){S.sMonth=d.slice(0,7);rSprit();toast('Tankung gespeichert')}};});
 async function confirmPaid(m){const b=owed(m),k=tanksOf(m).reduce((s,t)=>s+t.km_ben,0);
   if(await save(async()=>{chk(await sb.from('hh_abrechnung').upsert({monat:m,betrag:b,km:k,datum:today()}));await load('abrechnung')}))toast(`${mName(m)}: Überweisung bestätigt`)}
 $('sPayBox').addEventListener('click',e=>{if(e.target.id==='sPay')confirmPaid(S.sMonth)});
@@ -841,7 +845,7 @@ const LOAD={
   essen:['hh_essen',d=>{S.essen=Object.fromEntries(d.map(r=>[r.datum,{gericht:r.gericht}]));rEssen();rHome()}],
   ausgaben:['hh_ausgaben',d=>{S.aus=d.map(r=>({...r,betrag:+r.betrag,t:Date.parse(r.created_at)}));rGeld();rHome()}],
   fahrten:['hh_fahrten',d=>{S.fahrten=d.map(r=>({...r,km:+r.km,t:Date.parse(r.created_at)}));rSprit();rHome()}],
-  tanks:['hh_tankungen',d=>{S.tanks=d.map(r=>({...r,preis:+r.preis,verbrauch:+r.verbrauch,betrag:+r.betrag,km_ben:+r.km_ben,km_nicole:+(r.km_nicole||0),betrag_nicole:+(r.betrag_nicole||0),t:Date.parse(r.created_at)}));rSprit();rHome()}],
+  tanks:['hh_tankungen',d=>{S.tanks=d.map(r=>({...r,preis:+r.preis,verbrauch:+r.verbrauch,betrag:+r.betrag,km_ben:+r.km_ben,summe:r.summe==null?null:+r.summe,km_nicole:+(r.km_nicole||0),betrag_nicole:+(r.betrag_nicole||0),t:Date.parse(r.created_at)}));rSprit();rHome()}],
   abrechnung:['hh_abrechnung',d=>{S.abr=Object.fromEntries(d.map(r=>[r.monat,{...r,betrag:+r.betrag}]));rSprit();rHome()}],
   config:['hh_config',d=>{if(d[0]){const c=d[0];S.cfg={...S.cfg,...c,richtwert:+c.richtwert,verbrauch:+c.verbrauch,preis:+c.preis}}rAll()}],
   members:['hh_members',d=>{S.members=d.map(r=>r.email);S.memRows=d;if(store.get('wer')==null&&myPerson()!=null)S.wer=myPerson();rGear();rSprit();if(!ov.hidden&&$('mList'))rMembers()}]
@@ -912,7 +916,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 25</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 26</p>`);
   rMembers();rAvPrev();
   $('avIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)uploadAvatar(f)};
   $('avDel').onclick=()=>setAvatar(null);

@@ -431,7 +431,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 30</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 31</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -782,9 +782,9 @@ function rSprit(){
   $('sTankCard').hidden=mp===0;$('sPayCard').hidden=mp===1;
   const ds=dueSum(),due=dueMonths();
   $('sWho').textContent=mp===0?`Du überweist ${n2}`:`${n1} überweist ${n2}`;
-  animNum($('sDebt'),ds,eur);
-  $('sDebtTxt').textContent=ds>0?`Fällig für ${due.map(x=>mName(x)).join(', ')}`:`Nichts offen · ${mName(cur).split(' ')[0]} läuft: ${eur(costOf(cur,0))}, fällig am ${nextFirst(cur)}`;
-  const pbtn=$('sPaid');pbtn.disabled=ds<=0;pbtn.textContent=ds>0?'💸 Überweisung gemacht':'💸 Keine offene Überweisung';
+  animNum($('sDebt'),costOf(cur,0),eur);
+  $('sDebtTxt').innerHTML=`${esc(mName(cur).split(' ')[0])} läuft noch – wird am ${esc(nextFirst(cur))} abgerechnet`+(ds>0?`<div class="warn" style="margin-top:8px">Jetzt fällig: ${esc(eur(ds))} für ${esc(due.map(x=>mName(x)).join(', '))}</div>`:'');
+  const pbtn=$('sPaid');pbtn.disabled=ds<=0;pbtn.textContent=ds>0?`💸 Überweisung gemacht · ${eur(ds)}`:'💸 Keine offene Überweisung';
   // Sperre
   const lk=$('sLock');
   if(due.length){lk.hidden=false;lk.textContent=`Erst die Überweisung für ${due.map(x=>mName(x).split(' ')[0]).join(', ')} bestätigen – danach können wieder Fahrten eingetragen werden.`}else lk.hidden=true;
@@ -807,8 +807,8 @@ function rSprit(){
     const c1=owed(m),c2=costOf(m,1),mx=Math.max(k1,k2,1);
     const rowsC=[[n1,k1,c1],[n2,k2,c2]];if(me1)rowsC.reverse();
     $('sCmp').innerHTML=rowsC.map(([n,k,c])=>`<div class="cr"><b>${esc(n)}</b><span class="cb"><i style="width:${k?Math.max(3,k/mx*100).toFixed(1):0}%"></i></span><span class="amt">${esc(fmtKm(k))} km</span><span class="amt cc">${esc(eur(c))}</span></div>`).join('');
-    $('sCmpHint').textContent='Gemeinsame Fahrten zählen je zur Hälfte. Jede Fahrt wird mit dem Literpreis der letzten Tankung davor berechnet.';
-    $('sTanks').innerHTML=tk.length?[...tk].reverse().map(t=>`<li data-tedit="${esc(t.id)}" style="cursor:pointer"><span class="tk">⛽</span><div class="txt"><div class="t1">${esc(DAYN[new Date(t.datum+'T12:00').getDay()]||'')} ${esc(fmtD(t.datum))}</div><div class="muted">${esc(fmtL(t.preis))} €/l${t.summe?' · ≈ '+esc((t.summe/t.preis).toLocaleString('de-DE',{maximumFractionDigits:1}))+' l':''}</div><div class="share">${me1?`Dein Anteil <b>${esc(eur(tankShare(t,1)))}</b> · ${esc(n1)} ${esc(eur(tankShare(t,0)))}`:`${esc(n1)} <b>${esc(eur(tankShare(t,0)))}</b> · ${esc(n2)} ${esc(eur(tankShare(t,1)))}`}</div></div><span class="amt">${t.summe?esc(eur(t.summe)):'–'}</span></li>`).join(''):'<li class="empty">Keine Tankung in diesem Monat.</li>';
+    const hint=$('sCmpHint');hint.hidden=mp===0;hint.style.fontSize='12px';hint.textContent='Falls du es vergessen hast, hier nochmal die Infos: Gemeinsame Fahrten zählen je zur Hälfte. Jede Fahrt wird mit dem Literpreis der letzten Tankung davor berechnet.';
+    $('sTanks').innerHTML=tk.length?[...tk].reverse().map(t=>`<li data-tedit="${esc(t.id)}" style="cursor:pointer"><span class="tk">⛽</span><div class="txt"><div class="t1">${esc(DAYN[new Date(t.datum+'T12:00').getDay()]||'')} ${esc(fmtD(t.datum))}</div><div class="muted">${esc(fmtL(t.preis))} €/l${t.summe?' · ≈ '+esc((t.summe/t.preis).toLocaleString('de-DE',{maximumFractionDigits:1}))+' l':''}</div></div><span class="amt">${t.summe?esc(eur(t.summe)):'–'}</span></li>`).join(''):'<li class="empty">Keine Tankung in diesem Monat.</li>';
     const es=S.fahrten.filter(f=>String(f.datum||'').startsWith(m)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||(b.t||0)-(a.t||0));
     const st=m===cur?'':paid?'<span class="tag ok">bezahlt</span>':m<cur?'<span class="tag">fällig</span>':'';
     $('sList').innerHTML=es.length?es.map(f=>{const t=tankFor(f);
@@ -874,7 +874,7 @@ function rHome(){
   const m=today().slice(0,7),rw=num(S.cfg.richtwert)||300,sum=monthSum(m);
   animNum($('hGeld'),sum,eur0);$('hGeldS').textContent=`von ${eur0(rw)} im ${new Date().toLocaleDateString('de-DE',{month:'long'})}`;$('hGeldBar').style.width=Math.min(100,sum/rw*100).toFixed(1)+'%';
   const [n1,n2]=N(),due=dueMonths();
-  const hp=myPerson();if(hp===1){const mo=new Date().toLocaleDateString('de-DE',{month:'long'}),ns=Math.round(tanksOf(m).reduce((s,t)=>s+tankShare(t,1),0)*100)/100;animNum($('hSprit'),ns,eur);$('hSpritS').textContent=`dein Anteil der Tankungen im ${mo} · `+(due.length?`${n1} schuldet dir ${eur(dueSum())}`:`${n1}: nichts offen`)}
+  const hp=myPerson();if(hp===1){const mo=new Date().toLocaleDateString('de-DE',{month:'long'}),bA=costOf(m,0),own=Math.max(0,Math.round((tankSum(m)-bA)*100)/100);animNum($('hSprit'),bA,eur);$('hSpritS').textContent=`Anteil ${n1} im ${mo} · dein Anteil: ${eur(own)}`+(due.length?` · fällig: ${eur(dueSum())}`:'')}
   else if(due.length){animNum($('hSprit'),dueSum(),eur);$('hSpritS').textContent=hp===1?`${mName(due[0]).split(' ')[0]}: ${n1} muss noch überweisen`:`${mName(due[0]).split(' ')[0]} offen – bitte an ${n2} überweisen`}
   else{animNum($('hSprit'),owed(m),eur);const mo=new Date().toLocaleDateString('de-DE',{month:'long'});$('hSpritS').textContent=`an ${n2} im ${mo} · läuft noch`}
 }
@@ -963,7 +963,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 30</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 31</p>`);
   rMembers();rAvPrev();
   $('avIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)uploadAvatar(f)};
   $('avDel').onclick=()=>setAvatar(null);

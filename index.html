@@ -47,11 +47,11 @@ input,select{font-size:16px;background:var(--card);border:1px solid var(--line);
 .chip.wb{display:inline-flex;align-items:center;gap:8px;padding-left:5px}
 #gBars .bar{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto}
 /* Haushaltsbuch kompakt */
-section[data-v=geld] .card{padding:12px 14px;margin-bottom:10px}
-section[data-v=geld] .card h2{font-size:15px;margin-bottom:6px}
-section[data-v=geld] .big{font-size:30px}
-section[data-v=geld] .rw{height:12px;margin:8px 0 6px}
-section[data-v=geld] .list li{padding:6px 0;gap:10px}
+section[data-v=geld] .card,section[data-v=sprit] .card{padding:12px 14px;margin-bottom:10px}
+section[data-v=geld] .card h2,section[data-v=sprit] .card h2{font-size:15px;margin-bottom:6px}
+section[data-v=geld] .big,section[data-v=sprit] .big{font-size:30px}
+section[data-v=geld] .rw,section[data-v=sprit] .rw{height:12px;margin:8px 0 6px}
+section[data-v=geld] .list li,section[data-v=sprit] .list li{padding:6px 0;gap:10px}
 section[data-v=geld] .list .shop{width:34px;height:34px;font-size:14px}
 section[data-v=geld] .bars{gap:7px}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9em);gap:8px}
@@ -122,6 +122,7 @@ input,select{border-radius:14px}
 #sheet{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border-top:1px solid var(--glass-b)}
 .btn{border-radius:999px;background:var(--grad);color:#fff;box-shadow:0 10px 22px -10px var(--acc),inset 0 1px 0 rgba(255,255,255,.35);letter-spacing:.01em}
 .btn.ghost{color:var(--ink)}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:default}
 .seg{border-radius:999px;padding:3px;gap:3px}.seg button{border-radius:999px}
 .seg button.on,.chip.on{background:var(--grad);color:#fff;box-shadow:0 6px 16px -8px var(--acc)}
 #mic{background:var(--grad);color:#fff;border-radius:16px;box-shadow:0 10px 22px -10px var(--acc)}
@@ -319,16 +320,20 @@ body[data-s=home]:not(.auth) #dock{display:block}
 </section>
 
 <section data-v="sprit">
-  <div class="nav"><button id="sPrev" aria-label="Vorheriger Monat">‹</button><b id="sLbl"></b><button id="sNext" aria-label="Nächster Monat">›</button></div>
-  <div class="card">
-    <div class="muted" id="sWho">Ben überweist Nicole</div>
-    <div class="big" id="sAmt">0,00 €</div>
-    <div class="muted" id="sCalc"></div>
-    <div id="sOpen" class="hint" style="margin-top:8px"></div>
-    <div id="sPayBox" style="margin-top:12px"></div>
+  <div class="card" id="sTankCard">
+    <h2>Tankung eintragen</h2>
+    <form class="stack" id="fTank">
+      <div class="row"><input id="tSumme" inputmode="decimal" placeholder="Getankt für €" autocomplete="off" required><input id="tPreis" inputmode="decimal" placeholder="Preis €/l, z. B. 1,79" autocomplete="off" required></div>
+      <input id="tDatum" type="date" aria-label="Datum der Tankung" required>
+      <button class="btn">Eintragen</button>
+    </form>
   </div>
-  <button class="btn" type="button" id="sTank" style="width:100%;margin-bottom:14px;min-height:52px;font-size:17px">⛽ Nicole hat getankt</button>
-  <button class="btn" type="button" id="sPaid" style="width:100%;margin-bottom:14px;min-height:52px;font-size:17px" hidden>💸 Überweisung gemacht</button>
+  <div class="card" id="sPayCard" hidden>
+    <div class="muted" id="sWho">Du überweist Nicole</div>
+    <div class="big" id="sDebt">0,00 €</div>
+    <div class="muted" id="sDebtTxt"></div>
+    <button class="btn" type="button" id="sPaid" style="width:100%;margin-top:10px">💸 Überweisung gemacht</button>
+  </div>
   <div class="card">
     <h2>Fahrt eintragen</h2>
     <div id="sLock" class="warn" hidden></div>
@@ -341,9 +346,19 @@ body[data-s=home]:not(.auth) #dock{display:block}
     </form>
     <datalist id="strecken"></datalist>
   </div>
-  <div class="card"><h2>Vergleich</h2><div class="cmp" id="sCmp"></div><p class="hint" id="sCmpHint" style="margin-top:8px"></p></div>
-  <div class="card"><div class="seg sm" id="sTab" style="margin-bottom:10px;display:inline-flex"><button type="button" data-t="f" class="on">Fahrten</button><button type="button" data-t="t">Tankungen</button></div>
-    <ul class="list" id="sList"></ul><div id="sTankBox" hidden><ul class="list" id="sTanks"></ul><h2 style="margin-top:16px">Jahresübersicht</h2><ul class="list" id="sYear"></ul></div></div>
+  <div class="gbar"><div class="seg sm" id="sMode"><button type="button" data-m="m" class="on">Monat</button><button type="button" data-m="y">Jahr</button></div><div class="nav sm"><button id="sPrev" aria-label="Zurück">‹</button><b id="sLbl"></b><button id="sNext" aria-label="Weiter">›</button></div></div>
+  <div id="sMonthV">
+    <div class="card"><div class="muted">Getankt</div><div class="big" id="sSum">0 €</div><div class="muted" id="sMinus"></div><div class="rw"><i id="sRwBar"></i><u id="sRwMark" hidden></u></div><div class="muted" id="sRwTxt"></div><div class="hint" id="sOpen" style="margin-top:6px"></div><div id="sPayBox" style="margin-top:6px"></div></div>
+    <div class="card"><h2>Vergleich</h2><div class="cmp" id="sCmp"></div><p class="hint" id="sCmpHint" style="margin-top:8px"></p></div>
+    <div class="card"><div class="seg sm" id="sTab" style="margin-bottom:10px;display:inline-flex"><button type="button" data-t="t" class="on">Tankungen</button><button type="button" data-t="f">Fahrten</button></div>
+      <ul class="list" id="sTanks"></ul><ul class="list" id="sList" hidden></ul></div>
+  </div>
+  <div id="sYearV" hidden>
+    <div class="card"><div class="row"><div><div class="muted">Getankt im Jahr</div><div class="big" id="sYSum">0 €</div></div><div><div class="muted">Ø pro Monat</div><div class="big" id="sYAvg" style="color:var(--ink)">0 €</div></div></div><div class="muted" id="sYBen" style="margin-top:6px"></div></div>
+    <div class="card"><h2>Pro Monat</h2><div class="bars" id="sYBars"></div><p class="hint">Balken: Anteil nach Abzug von Bens Anteil · Grün: im Rahmen · Orange: ab 20 € unter dem Richtwert · Rot: darüber</p></div>
+    <div class="card"><h2>Überweisungen</h2><ul class="list" id="sYear"></ul></div>
+  </div>
+  <div class="card"><h2>Richtwert</h2><div class="row" style="align-items:center"><input id="cSRw" inputmode="decimal" aria-label="Richtwert Sprit pro Monat in Euro"><span class="muted">€ pro Monat nach Abzug von Bens Anteil</span></div></div>
 </section>
 </main>
 
@@ -416,7 +431,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 29</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 30</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -453,7 +468,7 @@ const DAYN=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const TITLES={home:'BeNi',einkauf:'Einkauf',einkaufen:'Einkaufen',essen:'Essensplan',geld:'Haushaltsbuch',sprit:'Spritkosten'};
 const SEC={einkauf:'einkauf',einkaufen:'einkauf',essen:'essen',geld:'geld',sprit:'sprit'};
 const S={ein:[],stats:{},essen:{},aus:[],fahrten:[],tanks:[],abr:{},cfg:{richtwert:300,verbrauch:6,preis:2,name1:'Ben',name2:'Nicole'},
-  gMode:'m',gMonth:today().slice(0,7),gYear:new Date().getFullYear(),sMonth:today().slice(0,7),week:0,wer:+(store.get('wer')||0)};
+  gMode:'m',gMonth:today().slice(0,7),gYear:new Date().getFullYear(),sMonth:today().slice(0,7),sMode:'m',sYear:new Date().getFullYear(),week:0,wer:+(store.get('wer')||0)};
 let db=null;
 
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3000)};
@@ -759,70 +774,89 @@ const dueMonths=()=>{const cur=today().slice(0,7);return monthsWithTrips().filte
 const dueSum=()=>Math.round(dueMonths().reduce((s,m)=>s+costOf(m,0),0)*100)/100;
 const locked=()=>dueMonths().length>0;
 const nextFirst=m=>new Date(+m.slice(0,4),+m.slice(5,7),1).toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+const tankSum=m=>Math.round(tanksOf(m).reduce((s,t)=>s+num(t.summe),0)*100)/100;
 function rSprit(){
-  const [n1,n2]=N(),m=S.sMonth,cur=today().slice(0,7),k1=kmOf(m,0),k2=kmOf(m,1),paid=S.abr[m],tk=tanksOf(m),amt=owed(m);
-  const mp=myPerson(),me1=mp===1;$('sLbl').textContent=mName(m);$('sWho').textContent=mp===0?`Du überweist ${n2}`:me1?`${n1} überweist dir`:`${n1} überweist ${n2}`;
-  animNum($('sAmt'),amt,eur);
-  $('sCalc').textContent=m===cur?`Läuft noch – wird am ${nextFirst(m)} abgerechnet · ${fmtKm(k1)} km von ${n1}`:m>cur?'':`${fmtKm(k1)} km von ${n1}`;
-  const lt=tankSorted().slice(-1)[0];$('sOpen').textContent=!S.tanks.length?(START()?`Aktueller Spritpreis: ${fmtL(START().preis)} €/l`:'Noch kein Spritpreis – die Kosten werden ab der ersten Tankung berechnet.'):(m===cur?`Aktueller Spritpreis: ${fmtL(lt.preis)} €/l (seit ${fmtD(lt.datum)})`:'');
-  let pb='';
-  if(paid)pb=`<b style="color:var(--ok)">✓ Überwiesen am ${esc(fmtD(paid.datum))}</b>`;
-  else if(m<cur&&amt>0)pb=mp===0?`<span class="muted">Offen – unten auf „Überweisung gemacht“ tippen.</span>`:`<span class="muted">Wartet auf die Überweisung von ${esc(n1)}.</span>`;
-  $('sPayBox').innerHTML=pb;
-  // Großer Knopf: Ben = Überweisung gemacht, Nicole = getankt
-  const ds=dueSum(),pbtn=$('sPaid');$('sTank').hidden=mp===0;pbtn.hidden=mp===1;
-  pbtn.disabled=ds<=0;pbtn.textContent=ds>0?`💸 Überweisung gemacht · ${eur(ds)}`:'💸 Keine offene Überweisung';
+  const [n1,n2]=N(),m=S.sMonth,cur=today().slice(0,7),k1=kmOf(m,0),k2=kmOf(m,1),paid=S.abr[m],tk=tanksOf(m);
+  const mp=myPerson(),me1=mp===1,rw=num(S.cfg.sprit_richtwert)||100;
+  // Karten oben: Nicole trägt Tankungen ein, Ben sieht seine Überweisung
+  $('sTankCard').hidden=mp===0;$('sPayCard').hidden=mp===1;
+  const ds=dueSum(),due=dueMonths();
+  $('sWho').textContent=mp===0?`Du überweist ${n2}`:`${n1} überweist ${n2}`;
+  animNum($('sDebt'),ds,eur);
+  $('sDebtTxt').textContent=ds>0?`Fällig für ${due.map(x=>mName(x)).join(', ')}`:`Nichts offen · ${mName(cur).split(' ')[0]} läuft: ${eur(costOf(cur,0))}, fällig am ${nextFirst(cur)}`;
+  const pbtn=$('sPaid');pbtn.disabled=ds<=0;pbtn.textContent=ds>0?'💸 Überweisung gemacht':'💸 Keine offene Überweisung';
   // Sperre
-  const due=dueMonths(),lk=$('sLock');
+  const lk=$('sLock');
   if(due.length){lk.hidden=false;lk.textContent=`Erst die Überweisung für ${due.map(x=>mName(x).split(' ')[0]).join(', ')} bestätigen – danach können wieder Fahrten eingetragen werden.`}else lk.hidden=true;
   $('fSprit').querySelectorAll('input,button').forEach(x=>x.disabled=due.length>0);$('fSprit').style.opacity=due.length?.45:'';
   const aw=allowedWer();if(!aw.includes(S.wer))S.wer=aw[0];
   $('sWer').innerHTML=aw.map(i=>`<button type="button" data-w="${i}" class="${S.wer===i?'on':''}">${esc(werName(i))}</button>`).join('');
-  const c1=owed(m),c2=costOf(m,1),mx=Math.max(k1,k2,1);
-  const rowsC=[[n1,k1,c1],[n2,k2,c2]];if(me1)rowsC.reverse();
-  $('sCmp').innerHTML=rowsC.map(([n,k,c])=>`<div class="cr"><b>${esc(n)}</b><span class="cb"><i style="width:${k?Math.max(3,k/mx*100).toFixed(1):0}%"></i></span><span class="amt">${esc(fmtKm(k))} km</span><span class="amt cc">${esc(eur(c))}</span></div>`).join('');
-  $('sCmpHint').textContent='Gemeinsame Fahrten zählen je zur Hälfte. Jede Fahrt wird mit dem Literpreis der letzten Tankung davor berechnet.';
-  $('sTanks').innerHTML=tk.length?tk.map(t=>`<li data-tedit="${esc(t.id)}" style="cursor:pointer"><span class="tk">⛽</span><div class="txt"><div class="t1">${esc(DAYN[new Date(t.datum+'T12:00').getDay()]||'')} ${esc(fmtD(t.datum))} · ${t.summe?(me1?'für ':esc(n2)+' für ')+esc(eur(t.summe))+' getankt':esc(n2)+' hat getankt – Betrag antippen zum Nachtragen'}</div><div class="share">${me1?`Dein Anteil: <b>${esc(eur(tankShare(t,1)))}</b>`:`Anteile: ${esc(n1)} <b>${esc(eur(tankShare(t,0)))}</b> · ${esc(n2)} <b>${esc(eur(tankShare(t,1)))}</b>`}</div><div class="muted">${esc(fmtL(t.preis))} €/l${t.summe?' · ≈ '+esc((t.summe/t.preis).toLocaleString('de-DE',{maximumFractionDigits:1}))+' l':''} · gilt für Fahrten ab diesem Tag</div></div><button class="del" data-tdel="${esc(t.id)}" aria-label="Tankung löschen">×</button></li>`).join(''):'<li class="empty">Keine Tankung in diesem Monat.</li>';
-  const es=S.fahrten.filter(f=>String(f.datum||'').startsWith(m)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||(b.t||0)-(a.t||0));
-  const st=m===cur?'':paid?'<span class="tag ok">bezahlt</span>':m<cur?'<span class="tag">fällig</span>':'';
-  $('sList').innerHTML=es.length?es.map(f=>{const t=tankFor(f);
-    return `<li><div class="txt"><div class="t1">${esc(werName(WER(f)))}${f.strecke?' · '+esc(f.strecke):''} ${st}</div><div class="muted">${esc(DAYN[new Date(f.datum+'T12:00').getDay()]||'')} ${esc(fmtD(f.datum))}${t?` · ${esc(fmtL(t.preis))} €/l${t.start?' (alt)':''} · ${esc(eur(tripTotal(f)))}`:''}</div></div><span class="amt">${esc(num(f.km).toLocaleString('de-DE'))} km</span>${paid?'':`<button class="del" data-del="${esc(f.id)}" aria-label="Fahrt löschen">×</button>`}</li>`}).join(''):'<li class="empty">Noch keine Fahrten in diesem Monat.</li>';
+  const ym=S.sMode==='y';$('sMonthV').hidden=ym;$('sYearV').hidden=!ym;
+  document.querySelectorAll('#sMode button').forEach(x=>x.classList.toggle('on',x.dataset.m===S.sMode));
+  const ci=$('cSRw');if(ci!==document.activeElement)ci.value=String(rw).replace('.',',');
+  if(!ym){
+    $('sLbl').textContent=mName(m);
+    const total=tankSum(m),benA=owed(m),net=Math.max(0,Math.round((total-benA)*100)/100);
+    animNum($('sSum'),total,eur);
+    $('sMinus').textContent=tk.length?`− Anteil ${n1} ${eur(benA)}${m===cur?' (läuft)':''} = ${eur(net)} für ${me1?'dich':n2}`:'Keine Tankung in diesem Monat';
+    const bar=$('sRwBar');bar.style.width=Math.min(100,net/rw*100).toFixed(1)+'%';bar.style.background=rwColor(net,rw);
+    const mk=$('sRwMark');if(m===cur){const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();mk.hidden=false;mk.style.left=`calc(${(d.getDate()/dim*100).toFixed(1)}% - 1px)`}else mk.hidden=true;
+    $('sRwTxt').textContent=net<=rw?`${eur0(net)} von ${eur0(rw)} · noch ${eur0(rw-net)} bis zum Richtwert`:`${eur0(net-rw)} über Richtwert (${eur0(rw)})`;
+    const lt=tankSorted().slice(-1)[0];$('sOpen').textContent=m===cur?(lt?`Aktueller Spritpreis: ${fmtL(lt.preis)} €/l (seit ${fmtD(lt.datum)})`:(START()?`Aktueller Spritpreis: ${fmtL(START().preis)} €/l`:'')):'';
+    $('sPayBox').innerHTML=paid?`<b style="color:var(--ok)">✓ ${esc(n1)} hat am ${esc(fmtD(paid.datum))} überwiesen</b>`:(m<cur&&benA>0?`<span class="muted">Überweisung von ${esc(n1)} offen.</span>`:'');
+    const c1=owed(m),c2=costOf(m,1),mx=Math.max(k1,k2,1);
+    const rowsC=[[n1,k1,c1],[n2,k2,c2]];if(me1)rowsC.reverse();
+    $('sCmp').innerHTML=rowsC.map(([n,k,c])=>`<div class="cr"><b>${esc(n)}</b><span class="cb"><i style="width:${k?Math.max(3,k/mx*100).toFixed(1):0}%"></i></span><span class="amt">${esc(fmtKm(k))} km</span><span class="amt cc">${esc(eur(c))}</span></div>`).join('');
+    $('sCmpHint').textContent='Gemeinsame Fahrten zählen je zur Hälfte. Jede Fahrt wird mit dem Literpreis der letzten Tankung davor berechnet.';
+    $('sTanks').innerHTML=tk.length?[...tk].reverse().map(t=>`<li data-tedit="${esc(t.id)}" style="cursor:pointer"><span class="tk">⛽</span><div class="txt"><div class="t1">${esc(DAYN[new Date(t.datum+'T12:00').getDay()]||'')} ${esc(fmtD(t.datum))}</div><div class="muted">${esc(fmtL(t.preis))} €/l${t.summe?' · ≈ '+esc((t.summe/t.preis).toLocaleString('de-DE',{maximumFractionDigits:1}))+' l':''}</div><div class="share">${me1?`Dein Anteil <b>${esc(eur(tankShare(t,1)))}</b> · ${esc(n1)} ${esc(eur(tankShare(t,0)))}`:`${esc(n1)} <b>${esc(eur(tankShare(t,0)))}</b> · ${esc(n2)} ${esc(eur(tankShare(t,1)))}`}</div></div><span class="amt">${t.summe?esc(eur(t.summe)):'–'}</span></li>`).join(''):'<li class="empty">Keine Tankung in diesem Monat.</li>';
+    const es=S.fahrten.filter(f=>String(f.datum||'').startsWith(m)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||(b.t||0)-(a.t||0));
+    const st=m===cur?'':paid?'<span class="tag ok">bezahlt</span>':m<cur?'<span class="tag">fällig</span>':'';
+    $('sList').innerHTML=es.length?es.map(f=>{const t=tankFor(f);
+      return `<li><div class="txt"><div class="t1">${esc(werName(WER(f)))}${f.strecke?' · '+esc(f.strecke):''} ${st}</div><div class="muted">${esc(DAYN[new Date(f.datum+'T12:00').getDay()]||'')} ${esc(fmtD(f.datum))}${t?` · ${esc(fmtL(t.preis))} €/l${t.start?' (alt)':''} · ${esc(eur(tripTotal(f)))}`:''}</div></div><span class="amt">${esc(num(f.km).toLocaleString('de-DE'))} km</span>${paid?'':`<button class="del" data-del="${esc(f.id)}" aria-label="Fahrt löschen">×</button>`}</li>`}).join(''):'<li class="empty">Noch keine Fahrten in diesem Monat.</li>';
+  }else{
+    const y=S.sYear;$('sLbl').textContent=String(y);
+    const ms=Array.from({length:12},(_,i)=>{const mm=y+'-'+pad(i+1),tot=tankSum(mm),ben=owed(mm);return[mm,tot,ben,Math.max(0,tot-ben)]});
+    const tot=ms.reduce((s,x)=>s+x[1],0),used=ms.filter(x=>x[1]>0).length,benY=ms.reduce((s,x)=>s+x[2],0);
+    animNum($('sYSum'),tot,eur0);$('sYAvg').textContent=eur0(used?tot/used:0);
+    $('sYBen').textContent=`davon Anteil ${n1}: ${eur(benY)} · ${me1?'dein':n2+'s'} Anteil: ${eur(Math.max(0,tot-benY))}`;
+    const mx=Math.max(rw,...ms.map(x=>x[3]));
+    $('sYBars').innerHTML=ms.map(([mm,t,b,n])=>`<div class="yb"><span>${esc(mShort(mm))}</span><span>${t?`<i style="width:${Math.max(2,n/mx*100).toFixed(1)}%;background:${rwColor(n,rw)}"></i>`:''}</span><span class="amt">${t?esc(eur0(n)):'–'}</span></div>`).join('');
+    const rows=[];for(let i=12;i>=1;i--){const mm=y+'-'+pad(i);const v=owed(mm);if(v>0||S.abr[mm])rows.push(`<li><div class="txt"><div class="t1">${esc(mName(mm))}</div><div class="muted">${fmtKm(kmOf(mm,0))} km von ${esc(n1)}${mm===cur?' · läuft':''}</div></div><span class="amt">${esc(eur(v))}</span><span style="width:28px;text-align:center;color:${S.abr[mm]?'var(--ok)':'var(--soft)'}">${S.abr[mm]?'✓':'·'}</span></li>`)}
+    $('sYear').innerHTML=rows.length?rows.join(''):'<li class="empty">Noch nichts in '+esc(y)+'.</li>';
+  }
   const combos={};for(const f of S.fahrten){if(!f.strecke)continue;const c=f.strecke+'|'+num(f.km);combos[c]=(combos[c]||0)+1}
   const cs=Object.entries(combos).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,4);
   $('sFav').innerHTML=cs.map(([c])=>{const [s2,k]=c.split('|');return `<button type="button" class="chip" data-st="${esc(s2)}" data-km="${esc(k)}"${due.length?' disabled':''}>${esc(s2)} · ${esc(k)} km</button>`}).join('');
   $('strecken').innerHTML=[...new Set(S.fahrten.map(f=>f.strecke).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
-  const y=m.slice(0,4),rows=[];for(let i=12;i>=1;i--){const mm=y+'-'+pad(i);const v=owed(mm);if(v>0||S.abr[mm])rows.push(`<li><div class="txt"><div class="t1">${esc(mName(mm))}</div><div class="muted">${fmtKm(kmOf(mm,0))} km von ${esc(n1)}${mm===cur?' · läuft':''}</div></div><span class="amt">${esc(eur(v))}</span><span style="width:28px;text-align:center;color:${S.abr[mm]?'var(--ok)':'var(--soft)'}">${S.abr[mm]?'✓':'·'}</span></li>`)}
-  $('sYear').innerHTML=rows.length?rows.join(''):'<li class="empty">Noch nichts in '+esc(y)+'.</li>';
   checkDue();
 }
-$('sTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.sTab=b.dataset.t;$('sList').hidden=S.sTab==='t';$('sTankBox').hidden=S.sTab!=='t';$('sTab').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('sMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.sMode=b.dataset.m;rSprit()}});
+$('sTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.sTab=b.dataset.t;$('sTanks').hidden=S.sTab!=='t';$('sList').hidden=S.sTab==='t';$('sTab').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('sWer').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){S.wer=+b.dataset.w;store.set('wer',String(S.wer));rSprit()}});
-$('sPrev').onclick=()=>{S.sMonth=shiftMonth(S.sMonth,-1);rSprit()};$('sNext').onclick=()=>{S.sMonth=shiftMonth(S.sMonth,1);rSprit()};
+$('sPrev').onclick=()=>{if(S.sMode==='y')S.sYear--;else S.sMonth=shiftMonth(S.sMonth,-1);rSprit()};
+$('sNext').onclick=()=>{if(S.sMode==='y')S.sYear++;else S.sMonth=shiftMonth(S.sMonth,1);rSprit()};
 const addFahrt=async(km,strecke,datum)=>{if(locked()){toast('Erst die Überweisung bestätigen.');return false}if(S.abr[datum.slice(0,7)]){toast('Dieser Monat ist schon abgerechnet.');return false}const ok=await save(()=>col('fahrten').add({wer:S.wer,km,strecke:strecke||'',datum,t:Date.now()}));if(ok)toast(`${km} km ${S.wer===2?'gemeinsam':'für '+N()[S.wer]} eingetragen`);return ok};
 $('fSprit').addEventListener('submit',async e=>{e.preventDefault();const km=Math.round(num($('sKm').value));if(km<=0){toast('Bitte km eingeben.');return}
   const d=$('sDatum').value||today();if(await addFahrt(km,cap($('sStrecke').value.trim()),d)){$('sKm').value='';$('sStrecke').value='';S.sMonth=d.slice(0,7);rSprit()}});
 $('sFav').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)addFahrt(num(b.dataset.km),b.dataset.st,today())});
 $('sList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d)save(()=>col('fahrten').doc(d.dataset.del).delete())});
-$('sTanks').addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');
-  if(!d){const li=e.target.closest('[data-tedit]');if(!li)return;const t=S.tanks.find(x=>x.id===li.dataset.tedit);if(!t)return;
-    openSheet(`<h3>Tankung vom ${esc(fmtD(t.datum))}</h3><div class="muted">Für wie viel wurde getankt?</div><input id="teS" inputmode="decimal" placeholder="z. B. 65,40" value="${t.summe?esc(String(t.summe).replace('.',',')):''}" autocomplete="off"><div class="row"><button class="btn ghost" type="button" id="shC">Abbrechen</button><button class="btn" type="button" id="shOk">Speichern</button></div>`);
-    $('shC').onclick=closeSheet;$('shOk').onclick=async()=>{const su=num($('teS').value);if(su<=0){toast('Bitte einen Betrag eingeben.');return}closeSheet();if(await save(async()=>{chk(await sb.from('hh_tankungen').update({summe:Math.round(su*100)/100}).eq('id',t.id));await load('tanks')}))toast('Betrag gespeichert')};return}
-  openSheet(`<h3>Tankung löschen?</h3><p style="margin:0">Die Fahrten danach werden dann mit dem Preis der vorherigen Tankung berechnet. Bereits überwiesene Monate bleiben unverändert.</p><div class="row"><button class="btn ghost" type="button" id="shC">Abbrechen</button><button class="btn" type="button" id="shOk">Löschen</button></div>`);
-  $('shC').onclick=closeSheet;$('shOk').onclick=async()=>{closeSheet();if(await save(async()=>{chk(await sb.from('hh_tankungen').delete().eq('id',d.dataset.tdel));await load('tanks')}))toast('Tankung gelöscht')}});
-$('sTank').addEventListener('click',()=>{const [n1,n2]=N();
-  openSheet(`<h3>⛽ ${esc(n2)} hat getankt</h3><p class="muted" style="margin:0">Der Literpreis gilt für alle Fahrten ab heute, bis zur nächsten Tankung.</p>
-  <div class="row"><input id="tSumme" inputmode="decimal" placeholder="Getankt für €, z. B. 65,40" autocomplete="off"><input id="tPreis" inputmode="decimal" placeholder="Preis €/l, z. B. 1,79" autocomplete="off"></div>
-  <input id="tDatum" type="date" value="${today()}" aria-label="Datum der Tankung">
-  <div class="row"><button class="btn ghost" type="button" id="shC">Abbrechen</button><button class="btn" type="button" id="shOk">Speichern</button></div>`);
-  $('tSumme').focus();$('shC').onclick=closeSheet;
-  $('shOk').onclick=async()=>{const p=num($('tPreis').value),su=num($('tSumme').value);if(su<=0){toast('Bitte eintragen, für wie viel getankt wurde.');return}if(p<=0||p>5){toast('Bitte einen gültigen Literpreis eingeben, z. B. 1,79.');return}const d=$('tDatum').value||today();closeSheet();
-    if(await save(async()=>{chk(await sb.from('hh_tankungen').insert({datum:d,monat:d.slice(0,7),preis:Math.round(p*1000)/1000,summe:Math.round(su*100)/100,verbrauch:num(S.cfg.verbrauch)}));await load('tanks')})){S.sMonth=d.slice(0,7);rSprit();toast('Tankung gespeichert')}};});
+$('fTank').addEventListener('submit',async e=>{e.preventDefault();const p=num($('tPreis').value),su=num($('tSumme').value);
+  if(su<=0){toast('Bitte eintragen, für wie viel getankt wurde.');return}if(p<=0||p>5){toast('Bitte einen gültigen Literpreis eingeben, z. B. 1,79.');return}
+  const d=$('tDatum').value||today();
+  if(await save(async()=>{chk(await sb.from('hh_tankungen').insert({datum:d,monat:d.slice(0,7),preis:Math.round(p*1000)/1000,summe:Math.round(su*100)/100,verbrauch:num(S.cfg.verbrauch)}));await load('tanks')})){$('tSumme').value='';$('tPreis').value='';S.sMode='m';S.sMonth=d.slice(0,7);rSprit();toast(eur(su)+' Tankung eingetragen')}});
+$('sTanks').addEventListener('click',e=>{const li=e.target.closest('[data-tedit]');if(!li)return;const t=S.tanks.find(x=>x.id===li.dataset.tedit);if(!t)return;
+  openSheet(`<h3>Tankung ändern</h3><div class="row"><input id="teS" inputmode="decimal" aria-label="Getankt für €" placeholder="Getankt für €" value="${t.summe?esc(String(t.summe).replace('.',',')):''}"><input id="teP" inputmode="decimal" aria-label="Preis €/l" value="${esc(String(t.preis).replace('.',','))}"></div><input id="teD" type="date" aria-label="Datum" value="${esc(t.datum)}">
+  <div class="row"><button class="btn ghost" type="button" id="teDel" style="color:var(--over)">Löschen</button><button class="btn" type="button" id="teOk">Speichern</button></div>`);
+  $('teDel').onclick=async()=>{closeSheet();if(await save(async()=>{chk(await sb.from('hh_tankungen').delete().eq('id',t.id));await load('tanks')}))toast('Tankung gelöscht')};
+  $('teOk').onclick=async()=>{const su=num($('teS').value),p=num($('teP').value),d=$('teD').value||t.datum;if(su<=0||p<=0||p>5){toast('Bitte Betrag und Literpreis prüfen.');return}closeSheet();
+    if(await save(async()=>{chk(await sb.from('hh_tankungen').update({summe:Math.round(su*100)/100,preis:Math.round(p*1000)/1000,datum:d,monat:d.slice(0,7)}).eq('id',t.id));await load('tanks')}))toast('Tankung gespeichert')}});
 async function payAll(){const due=dueMonths();if(!due.length)return;const sum=dueSum();
   if(await save(async()=>{chk(await sb.from('hh_abrechnung').upsert(due.map(m=>({monat:m,betrag:costOf(m,0),km:Math.round(kmOf(m,0)),datum:today()}))));await load('abrechnung')}))toast(`${eur(sum)} als überwiesen gespeichert`)}
 $('sPaid').addEventListener('click',()=>{const ds=dueSum();if(ds<=0)return;const [n1,n2]=N(),due=dueMonths();
   openSheet(`<h3>💸 Überweisung gemacht?</h3><p style="margin:0">Hast du ${esc(n2)} diesen Betrag überwiesen?</p><div class="big">${esc(eur(ds))}</div><p class="muted" style="margin:0">Für ${esc(due.map(x=>mName(x)).join(', '))}. Danach ist der Betrag bei euch beiden auf 0 €.</p>
   <div class="row"><button class="btn ghost" type="button" id="shC">Abbrechen</button><button class="btn" type="button" id="shOk">Ja, überwiesen</button></div>`);
   $('shC').onclick=closeSheet;$('shOk').onclick=()=>{closeSheet();payAll()}});
+$('cSRw').addEventListener('change',e=>{const v=num(e.target.value);if(v>0)saveCfg({sprit_richtwert:v})});
 // Meldung zum Monatsersten (nur für Ben)
 let dueShown='';
 function checkDue(){const due=dueMonths();if(!due.length||!me||myPerson()!==0||!ov.hidden)return;const key=due.join(',');if(dueShown===key)return;dueShown=key;const [n1,n2]=N();
@@ -846,7 +880,7 @@ function rHome(){
 }
 function rAll(){rEin();rEssen();rGeld();rSprit();rHome()}
 
-$('sDatum').value=today();
+$('sDatum').value=today();$('tDatum').value=today();
 buildWeek();rAll();route();
 
 /* ===== Daten (Supabase) ===== */
@@ -860,7 +894,7 @@ const LOAD={
   fahrten:['hh_fahrten',d=>{S.fahrten=d.map(r=>({...r,km:+r.km,t:Date.parse(r.created_at)}));rSprit();rHome()}],
   tanks:['hh_tankungen',d=>{S.tanks=d.map(r=>({...r,preis:+r.preis,verbrauch:+r.verbrauch,betrag:+r.betrag,km_ben:+r.km_ben,summe:r.summe==null?null:+r.summe,km_nicole:+(r.km_nicole||0),betrag_nicole:+(r.betrag_nicole||0),t:Date.parse(r.created_at)}));rSprit();rHome()}],
   abrechnung:['hh_abrechnung',d=>{S.abr=Object.fromEntries(d.map(r=>[r.monat,{...r,betrag:+r.betrag}]));rSprit();rHome()}],
-  config:['hh_config',d=>{if(d[0]){const c=d[0];S.cfg={...S.cfg,...c,richtwert:+c.richtwert,verbrauch:+c.verbrauch,preis:+c.preis,startpreis:c.startpreis==null?null:+c.startpreis}}rAll()}],
+  config:['hh_config',d=>{if(d[0]){const c=d[0];S.cfg={...S.cfg,...c,richtwert:+c.richtwert,verbrauch:+c.verbrauch,preis:+c.preis,startpreis:c.startpreis==null?null:+c.startpreis,sprit_richtwert:+(c.sprit_richtwert||100)}}rAll()}],
   members:['hh_members',d=>{S.members=d.map(r=>r.email);S.memRows=d;if(store.get('wer')==null&&myPerson()!=null)S.wer=myPerson();rGear();rSprit();rHome();if(!ov.hidden&&$('mList'))rMembers()}]
 };
 const BYTABLE=Object.fromEntries(Object.entries(LOAD).map(([k,v])=>[v[0],k]));
@@ -929,7 +963,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 29</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 30</p>`);
   rMembers();rAvPrev();
   $('avIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)uploadAvatar(f)};
   $('avDel').onclick=()=>setAvatar(null);

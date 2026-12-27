@@ -341,11 +341,7 @@ body[data-s=home]:not(.auth) #dock{display:block}
   </div>
   <div class="card"><h2>Vergleich</h2><div class="cmp" id="sCmp"></div><p class="hint" id="sCmpHint" style="margin-top:8px"></p></div>
   <div class="card"><div class="seg sm" id="sTab" style="margin-bottom:10px;display:inline-flex"><button type="button" data-t="f" class="on">Fahrten</button><button type="button" data-t="t">Tankungen</button></div>
-    <ul class="list" id="sList"></ul><ul class="list" id="sTanks" hidden></ul></div>
-  <div class="card"><h2>Jahresübersicht</h2><ul class="list" id="sYear"></ul></div>
-  <div class="card"><h2>Einstellungen</h2>
-    <label class="muted">Verbrauch des Autos (l/100 km)<input id="cVerb" inputmode="decimal"></label>
-  </div>
+    <ul class="list" id="sList"></ul><div id="sTankBox" hidden><ul class="list" id="sTanks"></ul><h2 style="margin-top:16px">Jahresübersicht</h2><ul class="list" id="sYear"></ul></div></div>
 </section>
 </main>
 
@@ -418,7 +414,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 24</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 25</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -782,10 +778,10 @@ function rSprit(){
   $('strecken').innerHTML=[...new Set(S.fahrten.map(f=>f.strecke).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
   const y=m.slice(0,4),rows=[];for(let i=12;i>=1;i--){const mm=y+'-'+pad(i);const v=owed(mm);if(v>0||S.abr[mm])rows.push(`<li><div class="txt"><div class="t1">${esc(mName(mm))}</div><div class="muted">${tanksOf(mm).length} Tankung${tanksOf(mm).length===1?'':'en'}</div></div><span class="amt">${esc(eur(v))}</span><span style="width:28px;text-align:center;color:${S.abr[mm]?'var(--ok)':'var(--soft)'}">${S.abr[mm]?'✓':'·'}</span></li>`)}
   $('sYear').innerHTML=rows.length?rows.join(''):'<li class="empty">Noch nichts in '+esc(y)+'.</li>';
-  const el=$('cVerb');if(el!==document.activeElement)el.value=String(S.cfg.verbrauch).replace('.',',');
+  $('sTank').hidden=myPerson()===0;
   checkDue();
 }
-$('sTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.sTab=b.dataset.t;$('sList').hidden=S.sTab==='t';$('sTanks').hidden=S.sTab!=='t';$('sTab').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('sTab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.sTab=b.dataset.t;$('sList').hidden=S.sTab==='t';$('sTankBox').hidden=S.sTab!=='t';$('sTab').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('sWer').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){S.wer=+b.dataset.w;store.set('wer',String(S.wer));rSprit()}});
 $('sPrev').onclick=()=>{S.sMonth=shiftMonth(S.sMonth,-1);rSprit()};$('sNext').onclick=()=>{S.sMonth=shiftMonth(S.sMonth,1);rSprit()};
 const addFahrt=async(km,strecke,datum)=>{if(locked()){toast('Erst die Monatsabrechnung bestätigen.');return false}const ok=await save(()=>col('fahrten').add({wer:S.wer,km,strecke:strecke||'',datum,t:Date.now()}));if(ok)toast(`${km} km ${S.wer===2?'gemeinsam':'für '+N()[S.wer]} eingetragen`);return ok};
@@ -811,7 +807,6 @@ $('sTank').addEventListener('click',()=>{const [n1,n2]=N(),v=num(S.cfg.verbrauch
 async function confirmPaid(m){const b=owed(m),k=tanksOf(m).reduce((s,t)=>s+t.km_ben,0);
   if(await save(async()=>{chk(await sb.from('hh_abrechnung').upsert({monat:m,betrag:b,km:k,datum:today()}));await load('abrechnung')}))toast(`${mName(m)}: Überweisung bestätigt`)}
 $('sPayBox').addEventListener('click',e=>{if(e.target.id==='sPay')confirmPaid(S.sMonth)});
-$('cVerb').addEventListener('change',e=>{const v=num(e.target.value);if(v>0)saveCfg({verbrauch:v})});
 // Meldung zum Monatsersten (nur für Ben)
 let dueShown='';
 function checkDue(){const due=dueMonths();if(!due.length||!me||myPerson()!==0||!ov.hidden)return;const m=due[0];if(dueShown===m)return;dueShown=m;const [n1,n2]=N();
@@ -917,7 +912,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 24</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 25</p>`);
   rMembers();rAvPrev();
   $('avIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)uploadAvatar(f)};
   $('avDel').onclick=()=>setAvatar(null);

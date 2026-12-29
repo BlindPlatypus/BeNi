@@ -435,7 +435,7 @@ section.on .card:nth-of-type(2){animation-delay:.05s}section.on .card:nth-of-typ
 <div id="login" hidden><form class="box" id="fLogin">
   <div class="brand" data-brand style="--bs:min(66vw,260px)"></div>
   <p class="muted">Euer gemeinsamer Haushalt</p>
-  <p class="muted" style="font-size:12px;opacity:.7">Version 32</p>
+  <p class="muted" style="font-size:12px;opacity:.7">Version 33</p>
   <input id="lMail" type="email" autocomplete="username" placeholder="E-Mail" required aria-label="E-Mail">
   <input id="lPass" type="password" autocomplete="current-password" placeholder="Passwort" required minlength="6" aria-label="Passwort">
   <div id="lMsg" role="alert"></div>
@@ -841,13 +841,13 @@ $('sPrev').onclick=()=>{if(S.sMode==='y')S.sYear--;else S.sMonth=shiftMonth(S.sM
 $('sNext').onclick=()=>{if(S.sMode==='y')S.sYear++;else S.sMonth=shiftMonth(S.sMonth,1);rSprit()};
 const addFahrt=async(km,strecke,datum)=>{if(locked()){toast('Erst die Überweisung bestätigen.');return false}if(S.abr[datum.slice(0,7)]){toast('Dieser Monat ist schon abgerechnet.');return false}const ok=await save(()=>col('fahrten').add({wer:S.wer,km,strecke:strecke||'',datum,t:Date.now()}));if(ok)toast(`${km} km ${S.wer===2?'gemeinsam':'für '+N()[S.wer]} eingetragen`);return ok};
 $('fSprit').addEventListener('submit',async e=>{e.preventDefault();const km=Math.round(num($('sKm').value));if(km<=0){toast('Bitte km eingeben.');return}
-  const d=$('sDatum').value||today();if(await addFahrt(km,cap($('sStrecke').value.trim()),d)){$('sKm').value='';$('sStrecke').value='';S.sMonth=d.slice(0,7);rSprit()}});
+  const d=$('sDatum').value||today();if(await addFahrt(km,cap($('sStrecke').value.trim()),d)){$('sKm').value='';$('sStrecke').value='';$('sDatum').value=today();S.sMonth=d.slice(0,7);rSprit()}});
 $('sFav').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)addFahrt(num(b.dataset.km),b.dataset.st,today())});
 $('sList').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d)save(()=>col('fahrten').doc(d.dataset.del).delete())});
 $('fTank').addEventListener('submit',async e=>{e.preventDefault();const p=num($('tPreis').value),su=num($('tSumme').value);
   if(su<=0){toast('Bitte eintragen, für wie viel getankt wurde.');return}if(p<=0||p>5){toast('Bitte einen gültigen Literpreis eingeben, z. B. 1,79.');return}
   const d=$('tDatum').value||today();
-  if(await save(async()=>{chk(await sb.from('hh_tankungen').insert({datum:d,monat:d.slice(0,7),preis:Math.round(p*1000)/1000,summe:Math.round(su*100)/100,verbrauch:num(S.cfg.verbrauch)}));await load('tanks')})){$('tSumme').value='';$('tPreis').value='';S.sMode='m';S.sMonth=d.slice(0,7);rSprit();toast(eur(su)+' Tankung eingetragen')}});
+  if(await save(async()=>{chk(await sb.from('hh_tankungen').insert({datum:d,monat:d.slice(0,7),preis:Math.round(p*1000)/1000,summe:Math.round(su*100)/100,verbrauch:num(S.cfg.verbrauch)}));await load('tanks')})){$('tSumme').value='';$('tPreis').value='';$('tDatum').value=today();S.sMode='m';S.sMonth=d.slice(0,7);rSprit();toast(eur(su)+' Tankung eingetragen')}});
 $('sTanks').addEventListener('click',e=>{const li=e.target.closest('[data-tedit]');if(!li)return;const t=S.tanks.find(x=>x.id===li.dataset.tedit);if(!t)return;
   openSheet(`<h3>Tankung ändern</h3><div class="row"><input id="teS" inputmode="decimal" aria-label="Getankt für €" placeholder="Getankt für €" value="${t.summe?esc(String(t.summe).replace('.',',')):''}"><input id="teP" inputmode="decimal" aria-label="Preis €/l" value="${esc(String(t.preis).replace('.',','))}"></div><input id="teD" type="date" aria-label="Datum" value="${esc(t.datum)}">
   <div class="row"><button class="btn ghost" type="button" id="teDel" style="color:var(--over)">Löschen</button><button class="btn" type="button" id="teOk">Speichern</button></div>`);
@@ -885,6 +885,16 @@ function rHome(){
 function rAll(){rEin();rEssen();rGeld();rSprit();rHome()}
 
 $('sDatum').value=today();$('tDatum').value=today();
+/* Neuer Tag, App lief im Hintergrund weiter: Datumsfelder und Ansichten auf heute stellen */
+let lastDay=today();
+function dayCheck(){const t=today();if(t===lastDay)return;const old=lastDay;lastDay=t;
+  for(const id of ['sDatum','tDatum']){const el=$(id);if(el&&(!el.value||el.value===old||el.value<t))el.value=t}
+  if(S.sMonth===old.slice(0,7))S.sMonth=t.slice(0,7);if(S.gMonth===old.slice(0,7))S.gMonth=t.slice(0,7);
+  try{$('hDate').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}catch(e){}
+  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||!ov.hidden){rAll();return}
+  location.reload()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dayCheck()});
+addEventListener('focus',dayCheck);setInterval(dayCheck,60000);
 buildWeek();rAll();route();
 
 /* ===== Daten (Supabase) ===== */
@@ -967,7 +977,7 @@ $('gear').addEventListener('click',()=>{
   <div class="card" style="margin:0"><h2>Wer darf BeNi nutzen?</h2><ul class="list" id="mList"></ul>
   <div class="stack" style="margin-top:10px"><input id="mNew" type="email" placeholder="E-Mail einladen, z. B. von Nicole" autocomplete="off"><button class="btn" type="button" id="mAdd">Einladen</button></div>
   <p class="hint">Eingeladene öffnen BeNi und tippen auf „Neues Konto erstellen“.</p></div>
-  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 32</p>`);
+  <button class="btn ghost" type="button" id="mOut">Abmelden</button><p class="muted" style="text-align:center;font-size:12px;margin:0">Version 33</p>`);
   rMembers();rAvPrev();
   $('avIn').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)uploadAvatar(f)};
   $('avDel').onclick=()=>setAvatar(null);
